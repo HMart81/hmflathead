@@ -235,7 +235,7 @@ fn RenderTexture loadHDR_RenderTexture(int width, int height) @local // todo put
         rlgl::framebufferAttach(target.id, target.depth.id, rlgl::RL_ATTACHMENT_DEPTH, rlgl::RL_ATTACHMENT_RENDERBUFFER, 0);
 
         // Check if fbo is complete with attachments (valid)
-        if (rlgl::framebufferComplete(target.id)) log::info(FILE, "FBO: [ID %i] Framebuffer object created successfully", target.id);
+        if (rlgl::framebufferComplete(target.id)) log::info(FILE, "FBO: [ID %d] Framebuffer object created successfully", target.id);
 
         rlgl::disableFramebuffer();
     }
@@ -872,7 +872,7 @@ $endif
         {
             foreach(ent : game_context.entityList)
             {
-                bool ent_out_of_view = !view.bounds.intersectsOther(&ent.bounds);
+                bool ent_out_of_view = !view.bounds.intersectsOther(&ent.sprite.bounds);
                 if(ent_out_of_view)
 				{
                     ent.hide();

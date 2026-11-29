@@ -144,7 +144,7 @@ fn String getfilepath() @MyInline => gpath.str_view();
 // and used the log functions before the macros, for a long time,
 // before realizing that...
 // would be nice to print the fk function name and line as well... *facepalm*
-macro info(Where where, String fmt, args...)
+macro info(Where where, String fmt, args...) @format(1)
 {
 	String func = $$FUNC;
 	int line = $$LINE;
@@ -154,7 +154,7 @@ macro info(Where where, String fmt, args...)
 	_info(where, "%s", str);
 }
 
-macro warning(Where where, String fmt, args...)
+macro warning(Where where, String fmt, args...) @format(1)
 {
 	String func = $$FUNC;
 	int line = $$LINE;
@@ -164,7 +164,7 @@ macro warning(Where where, String fmt, args...)
 	_warning(where, "%s", str);
 }
 
-macro error(Where where, String fmt, args...)
+macro error(Where where, String fmt, args...) @format(1)
 {
 	String func = $$FUNC;
 	int line = $$LINE;
@@ -174,7 +174,7 @@ macro error(Where where, String fmt, args...)
 	_error(where, "%s", str);
 }
 
-macro fatal(Where where, String fmt, args...)
+macro fatal(Where where, String fmt, args...) @format(1)
 {
 	String func = $$FUNC;
 	int line = $$LINE;
@@ -185,7 +185,7 @@ macro fatal(Where where, String fmt, args...)
 }
 /////////////////////////////////////////////////////////
 
-fn void _info(Where where, String fmt, args...)
+fn void _info(Where where, String fmt, args...) @format(1)
 {
 	switch (where)
 	{
@@ -196,7 +196,7 @@ fn void _info(Where where, String fmt, args...)
     }
 }
 
-fn void _warning(Where where, String fmt, args...)
+fn void _warning(Where where, String fmt, args...) @format(1)
 {
 	switch (where) {
         case FILE:
@@ -206,7 +206,7 @@ fn void _warning(Where where, String fmt, args...)
     }
 }
 
-fn void _error(Where where, String fmt, args...)
+fn void _error(Where where, String fmt, args...) @format(1)
 {
 	switch (where) {
         case FILE:
@@ -216,7 +216,7 @@ fn void _error(Where where, String fmt, args...)
     }
 }
 
-fn void _fatal(Where where, String fmt, args...)
+fn void _fatal(Where where, String fmt, args...) @format(1)
 {
 	switch (where) {
         case FILE:
@@ -227,7 +227,7 @@ fn void _fatal(Where where, String fmt, args...)
     unreachable();
 }
 
-macro tofile(String fmt, args...) @public => info(FILE, fmt, ...args);
+macro tofile(String fmt, args...) @format(0) @public => info(FILE, fmt, ...args);
 
 fn void logTofile(RLTraceLogLevel level, String fmt, args...) @local @format(1)
 {

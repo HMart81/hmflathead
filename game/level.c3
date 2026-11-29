@@ -25,7 +25,7 @@
 # Hilario Martins, Rua de Sanguinhedo 1010 4850-545 Vieira Do Minho Portugal.
 # 
 *********************************************************************************************************************************************/
-/*
+
 // unfinished code, this is a work in progress
 // this file is part of the game level system, which handles loading and saving levels/maps
 module game::level::lvl;
@@ -35,39 +35,52 @@ import std::io;
 import std::collections::list;
 import main; // for file logging or console logging
 import engine::misc;
-import engine::serialize::svs;
 import engine::sys::cvar;
 import engine::logging::log;
 import engine::filesystem::fs;
+import engine::serialize::svs;
 import engine::sys::reader::svg;
-import game::actors::ent, /*entity module*/ game::actors::ent::plyr; // player module
+import engine::sys::framework::hmdict;
+import game::actors::ent; //entity module
+import game::actors::ent::plyr; // player module
 // #endregion
 
-const int OLD_MAP_VERSION	    = 0;
-const int CURRENT_MAP_VERSION	= 1;
+const int MAP_VERSION = 1;
 
-alias EntityList = List{HMEntity*};
-alias HMDict @local = StringPair;
+alias EntityList @local = List{HMEntity*};
 
-struct MapEntity 
-{
-	HMDict kv;
-}
-
-fn MapEntity* MapEntity.parse(&self, Path src, bool worldSpawn = false, int version = CURRENT_MAP_VERSION ) {
-    @todo("Implement MapEntity parsing");
-    //return null;
-}
-
-fn bool	MapEntity.write(&self, File* fp, int entityNum ) {
-    @todo();
-    //return false;
-}
-
-struct Level 
+struct Level (SaveSystemInterface)
 {
     String name;
-    String path;
-
     EntityList entities;
+}
+
+fn void Level.save(&self, SaveFile* file) @dynamic
+{
+	svs::writeString(file, self.name);
+	if(self.entities.len())
+	{
+		svs::writeInt(file, (int)self.entities.len());
+		foreach(ent : self.entities)
+		{
+			ent.save(file);
+		}
+	}
+}
+
+fn void Level.reload(&self, SaveFile* file) @dynamic
+{
+	int ent_count;
+
+	svs::readString(file, &self.name);
+	svs::readInt(file, &ent_count);
+	if(ent_count)
+	{
+		for(sz i; i < ent_count; i++)
+		{
+			HMEntity* e = ent::create_entity("", {0,0}, 20, 20);
+			e.reload(file);
+		}
+		self.entities.add_all(&game::pContext.entityList);
+	}
 }

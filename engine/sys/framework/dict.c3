@@ -84,18 +84,24 @@ fn HMKeyValue makeKeyVal(String[] str)
 
 fn void HMDict.set_at(&self, sz i, HMKeyValue* new_kv) @operator([]=)
 {
-    return self.args.set_at(i, new_kv);
+    self.args.set_at(i, new_kv);
 }
 
-fn HMKeyValue* HMDict.get(&self, sz index) @operator([])
+fn HMKeyValue* HMDict.get(&self, sz i) @operator([])
 {
-    return self.getKeyVal((int)index);
+    return self.args[i];
+}
+
+fn HMKeyValue** HMDict.get_ref(&self, sz i) @operator(&[])
+{
+    return &self.args[i];
 }
 
 fn sz HMDict.len(&self) @operator(len)
 {
     return self.args.len();
 }
+
 
 const DEF_DATA_FILE_PATH = "defs\\defs.data";
 

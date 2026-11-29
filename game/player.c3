@@ -60,20 +60,6 @@ const float PLAYER_DEFAULT_SIZE_X @if(game::UNITS == Units.PIXEL) = 45; // px  (
 const float PLAYER_DEFAULT_SIZE_Y @if(game::UNITS == Units.PIXEL) = 100;  // px
 
 
-enum Move_Dir : int (Vec2i dir, String str)
-{
-    NONE  {{ 0,  0},  "none"},
-    UP    {{ 0, -1},    "up"},
-    DOWN  {{ 0,  1},  "down"},
-    LEFT  {{-1,  0},  "left"},
-    RIGHT {{ 1,  0}, "right"}
-}
-
-fn Vec2f Move_Dir.mul(self, float a ) @operator(*)
-{
-	return { self.dir.x * a, self.dir.y * a };
-}
-
 // Save here any info the player should take into other levels 
 struct PersistentInfo (SaveSystemInterface)  @packed 
 {
@@ -122,7 +108,6 @@ fn void Player.reload(&self, SaveFile* file) @dynamic {
 fn void Player.init(&self, Vec2f origin)
 {
 	self.super.init("", origin, {PLAYER_DEFAULT_SIZE_X, PLAYER_DEFAULT_SIZE_Y});
-	self.super_type = self.type;
     self.type     = Player;
     self.move_dir = NONE;
     
@@ -185,19 +170,19 @@ fn void Player.updateInteraction(&self, float dt)
     float speed   = PLAYER_DEFAULT_MOV_SPEED;
     
 	// when the player is not pressing a key set move diretion to none
-    self.move_dir = Move_Dir.NONE;
+    self.move_dir = MoveDir.NONE;
 
     if(rl::isKeyDown(rl::KEY_RIGHT)) {
-        self.move_dir = Move_Dir.RIGHT;
+        self.move_dir = MoveDir.RIGHT;
     }
     if(rl::isKeyDown(rl::KEY_LEFT)) {
-        self.move_dir = Move_Dir.LEFT;
+        self.move_dir = MoveDir.LEFT;
     }
     if(rl::isKeyDown(rl::KEY_UP)) {
-        self.move_dir = Move_Dir.UP;
+        self.move_dir = MoveDir.UP;
     }
     if(rl::isKeyDown(rl::KEY_DOWN)) {
-        self.move_dir = Move_Dir.DOWN;
+        self.move_dir = MoveDir.DOWN;
     }
     
     // Run
@@ -217,7 +202,7 @@ fn void Player.updateInteraction(&self, float dt)
 fn void Player.move(&self, float speed) @inline
 {
 	Vec2f new_pos = self.getPosition() + self.move_dir * speed;
-    self.setPositionV(new_pos);
+    self.super.setPositionV(new_pos);
     self.updateVisuals();
 }
 

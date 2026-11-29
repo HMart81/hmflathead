@@ -165,7 +165,7 @@ fn void setShaderValue(CInt locIndex, void*value, HMShader* shader) <Type>
         case RLMatrix:
            shader.data.setValueMatrix(locIndex, *(RLMatrix*)value);
         default:
-            log::warning(FILE, "Unknown uniform type passed to shader: %d", shader.name);
+            log::warning(FILE, "Unknown uniform type passed to shader: %s", shader.name);
     }
 }
 /*fn void setShaderValue(CInt locIndex, any value, HMShader* shader) 

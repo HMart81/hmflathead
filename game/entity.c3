@@ -63,6 +63,20 @@ fn void register_cvars() @inline
 }
 // end_region
 
+enum MoveDir : int (Vec2i dir, String str)
+{
+    NONE  {{ 0,  0},  "none"},
+    UP    {{ 0, -1},    "up"},
+    DOWN  {{ 0,  1},  "down"},
+    LEFT  {{-1,  0},  "left"},
+    RIGHT {{ 1,  0}, "right"}
+}
+
+fn Vec2f MoveDir.mul(self, float a ) @operator(*)
+{
+	return { self.dir.x * a, self.dir.y * a };
+}
+
 constdef EntTh : inline int
 {
 	NONE = 0,
@@ -100,41 +114,68 @@ const EventFunc[*] ENTITY_EVENTS @if(event::ENABLE_EVENTS) = {
 
 struct HMEntity (SaveSystemInterface)
 {
-    //
-    inline HMSprite super;
-    //
-	typeid super_type;
+	typeid type;
 	int id;
 	String name;
-	HMDict spawnargs;
 	String def_name; // entity definition name assigned to this entity
+	HMDict spawnargs;
+	// visuals
+    HMSprite sprite;
+	//
     HMEntity* parent;
 	TargetList targets; // list of other entities that are targets for this entity, activated in certain situations
     // physics
     B2BodyId physics @feat(PHYSICS_BOX2D);
     //
-	Move_Dir move_dir; // mostly used for the player entity
+	MoveDir move_dir; // right now mostly used for the player entity
 	int health; // should all entities have a health value?
 	int max_health;
 	//
 	int thinkflags;
 	//LinkList{HMEntity} activeNode;	// for being linked into activeEntities list
-	bool alive; // is the entity alive?
+	struct { // flags
+		bool alive; // is the entity alive?
+	}
 }
 
-fn void HMEntity.save(&self, SaveFile* file) @dynamic {
-	self.super.save(file);
+fn void HMEntity.save(&self, SaveFile* file) @dynamic
+{
+	svs::writeInt(file, self.id);
+	svs::writeString(file, self.name);
+	svs::writeString(file, self.def_name);
+	svs::write(file, &self.spawnargs[0], (int)self.spawnargs.len() * HMKeyValue::size);
+	self.sprite.save(file);
+	// pointers itself are not saved because are volatile...
+	// so just save the parent entity name
+	if(self.parent) svs::writeString(file, self.parent.name);
+	if(self.targets.len())
+	{
+		foreach(target : self.targets)
+		{
+			svs::writeString(file, target.name);
+		}
+	}
+	$if $feat(PHYSICS_BOX2D):
+	// todo save physics body
+	$endif
+	svs::writeInt(file, self.move_dir.ordinal);
+	svs::writeInt(file, self.health);
+	svs::writeInt(file, self.max_health);
+	svs::writeInt(file, self.thinkflags);
+	svs::writeBool(file, self.alive);
 // todo
 }
 
-fn void HMEntity.reload(&self, SaveFile* file) @dynamic {
-	self.super.reload(file);
+fn void HMEntity.reload(&self, SaveFile* file) @dynamic
+{
+	self.sprite.reload(file);
 // todo
 }
 
 fn void HMEntity.register(&self) @inline
 {
-	if(!game::pContext.entityList.contains(self)) {
+	if(!game::pContext.entityList.contains(self))
+	{
 		game::pContext.entityList.push(self);
 	}
 }
@@ -173,6 +214,8 @@ fn bool HMEntity.shouldSkip(&self, String name) @inline
 *>
 fn void HMEntity.init(&self, String aname, Vec2f origin, Vec2f size)
 {
+	self.type = HMEntity;
+
 	sz entity_count = game::pContext.entityList.len();
 	self.id = (int)entity_count + 1;
 
@@ -196,17 +239,12 @@ fn void HMEntity.init(&self, String aname, Vec2f origin, Vec2f size)
 	}
 
 	// visuals
-    self.initV( origin, 
+    self.sprite.initV( origin, 
 	{ // entity visual size
 		size.x,
 		size.y
 	});
     //
-	
-	// NOTE(HM) Saving parent HMSprite typeid info
-	// because it will be overriden by HMEntity;
-	self.super_type = self.type;
-	self.type = HMEntity;
     
 $if $feat(_DEBUG):
 	log::info(FILE, "Created entity-> %s.", self.name);
@@ -271,13 +309,14 @@ fn void HMEntity.setMaterial(&self, String material_name)
 	// setMaterial function!!!!!
 	//self.setMaterial(material_name);
 	
-	self.super.setMaterial(material_name);
+	self.sprite.setMaterial(material_name);
 	self.updateVisuals();
 }
 
-fn float HMEntity.getWidth(&self) @inline => self.getSize().x;
+fn float HMEntity.getWidth(&self) @inline => self.sprite.getSize().x;
 
-fn float HMEntity.getHeight(&self) @inline => self.getSize().y;
+fn float HMEntity.getHeight(&self) @inline => self.sprite.getSize().y;
+fn Vec2f HMEntity.getSize(&self) @inline => self.sprite.getSize();
 
 <*
     @param [in] other : "the other entity to bind this one too"
@@ -304,21 +343,23 @@ fn Vec2f HMEntity.getPosition(&self) @inline
 	$if $feat(PHYSICS_BOX2D):
 	return self.physics.getPosition();
 	$else
-	return self.super.getPosition();
+	return self.sprite.getPosition();
 	$endif
 }
+
+fn void HMEntity.setPositionV(&self, Vec2f npos) => self.sprite.setPositionV(npos);
 
 fn Vec2f HMEntity.getOrigin(&self) @inline => self.getPosition();
 
 fn void HMEntity.hide(&self) @inline
 {
-	self.super.hide();
+	self.sprite.hide();
 	self.stopThinking();
 }
 
 fn void HMEntity.show(&self) @inline
 {
-	self.super.show();
+	self.sprite.show();
 	self.startThinking();
 }
 
@@ -526,6 +567,8 @@ fn void HMEntity.born(&self)
 	}
 }
 
+fn bool HMEntity.hidden(self) => self.sprite.hidden();
+
 fn void HMEntity.kill(&self) 
 {
     log::info(CONSOLE, "%s%s'%s'!!!%s", ansi::color_rgb(255, 0, 0), "Killing HMEntity ", self.name, Ansi.RESET);
@@ -611,19 +654,19 @@ fn bool HMEntity.notOnActiveList(&self) @inline {
 fn void HMEntity.setActive(&self, bool active) @inline {
 	if (active) {
 		if (!self.isActive()) {
-			self.flags.active = true;
+			self.sprite.flags.active = true;
 			if(self.notOnActiveList()) game::pContext.activeEntities.push(self);
 		}
 	} else {
 		if (self.isActive()) {
-			self.flags.active = false;
+			self.sprite.flags.active = false;
 			if(self.onActiveList()) game::pContext.activeEntities.remove_at(game::pContext.activeEntities.index_of(self)!!);
 		}
 	}
 }
 
 fn bool HMEntity.isActive(&self) @inline {
-	return self.flags.active;
+	return self.sprite.flags.active;
 }
 
 fn void HMEntity.becomeInactive(&self, int flags) 
@@ -739,7 +782,7 @@ fn void HMEntity.think(&self, float dt) // update in other engines
 			self.move();
 		$endif
 
-		bool ent_out_of_view = !game::pContext.view.bounds.intersectsOther(&self.bounds);
+		bool ent_out_of_view = !game::pContext.view.bounds.intersectsOther(&self.sprite.bounds);
 		if(ent_out_of_view) {
 			self.hide();
 		}
@@ -765,7 +808,7 @@ fn void HMEntity.onDraw(&self) @dynamic
 	}
 	self.becomeInactive(EntTh.UPDATEVISUALS);
 
-	self.super.onDraw();
+	self.sprite.onDraw();
 }
 
 fn void HMEntity.onPostGUIDraw(&self) @dynamic
@@ -803,7 +846,7 @@ fn void HMEntity.onPostGUIDraw(&self) @dynamic
 		r2d::drawSquare(org, 5, rl::RED);
 		if(info_value == 2)
 		{
-			self.bounds.debugDraw();
+			self.sprite.bounds.debugDraw();
 		}
 	}
 }
@@ -815,9 +858,9 @@ fn void HMEntity.becomeActive(&self, int flags) {
         //enable physics
 	}
     
-	int oldFlags = self.flags;
-	self.flags |= flags;
-	if (self.flags) {
+	int oldFlags = self.sprite.flags;
+	self.sprite.flags |= flags;
+	if (self.sprite.flags) {
 		if (!isActive()) {
 			activeNode.AddToEnd(gameLocal.activeEntities);
 		}

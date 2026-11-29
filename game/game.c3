@@ -829,7 +829,7 @@ fn bool isMouseOver(Type1* obj) <Type1> @public
 	{
 		case HMSprite:
 		case HMEntity:
-    		if (rl::checkCollisionRecs(mouseRect, obj.rect)) return true;
+    		if (rl::checkCollisionRecs(mouseRect, obj.sprite.rect)) return true;
 	}
 
     return false;
@@ -1510,6 +1510,23 @@ fn void onUpdate() @local
 {
     @profile_zone("Game Update")
     {
+		// update user input ///////////
+        if(game_cursor_is_moving())
+        {
+            local_game.mouse_window_pos = rl::getMousePosition(); // pixel coordinates, top left origin
+			// update the in-game cursor
+			update_game_cursor(game::getScreenWidth(), game::getScreenHeight());
+        }
+
+        input::manager.update();
+
+		$if $feat(MICROUI_ENABLE):
+			mu::process_input(local_game.mu_ctx);
+		$endif
+
+        gameHandleGeneralControls();
+		/////////////////////////////////
+
         // make game run at lower rate in case window loses focus
 		int max_fps   = local_game.max_fps;
 		if(max_fps <= 0)
@@ -1536,31 +1553,14 @@ fn void onUpdate() @local
 		}
         //////////
 
-		$if $feat(LUA_ENABLE):
-            lua::updateGameLuaGlobals();
-        $endif
-
 		if(local_game.screen.state.changed)
         {
             set_uniform_shader_screen(local_game.current_global_shader);
 		}
-        
-		// update user input
-        if(game_cursor_is_moving())
-        {
-            local_game.mouse_window_pos = rl::getMousePosition(); // pixel coordinates, top left origin
-			// update the in-game cursor
-			update_game_cursor(game::getScreenWidth(), game::getScreenHeight());
-        }
 
-        input::manager.update();
-
-		$if $feat(MICROUI_ENABLE):
-			mu::process_input(local_game.mu_ctx);
-		$endif
-        gameHandleGeneralControls();
-		//
-
+		$if $feat(LUA_ENABLE):
+            lua::updateGameLuaGlobals();
+        $endif
 
     $if $feat(VIDEO_PLAYBACK_ENABLE):
         if(local_game.mode != INTRO)
@@ -2482,7 +2482,7 @@ fn void handle_cmdline(String[] args_list)
 			case "fs_devpath":
 				fs::cv_dev_path.set(arg);
 			default:
-				log::warning(FILE, "cmdline arg '%s' did nothing by some error or is still not handled.", cmd_arg, arg);
+				log::warning(FILE, "cmdline arg '%s' did nothing by some error or is still not handled.", cmd_arg);
 		}
 
 		if(cmd_arg.len)
@@ -2722,7 +2722,7 @@ $endif
     {
         log::error(FILE,`Required base folder inside %s not found!\n
                    A non-empty folder called '%s' (case sensitive) most exist.\n
-                   Please reinstall game.`, local_game.app_exe_dir, fs::cv_base.getString(), local_game.app_name);
+                   Please reinstall game.`, local_game.app_exe_dir, fs::cv_base.getString());
         return GAME_NO_DATA_FOLDER~;
     }
     
@@ -4623,7 +4623,7 @@ fn void set_user_settings(ConfigFile* settings, int* window_flags)
     {
         // handle empty sections
         if(section.cmds.is_empty()) {
-            log::warning(CONSOLE, "Cmd list of section %s is empty. Using defaults.", section.name, ini::SETTINGS_FILE_NAME);
+            log::warning(CONSOLE, "Initialization file '%s' list of section %s is empty. Using defaults.", ini::SETTINGS_FILE_NAME, section.name);
             continue;
         }
         
