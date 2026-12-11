@@ -113,7 +113,7 @@ fn AnchorArray initAnchors(RLRectangle rect)
     // init the anchors to attach stuff in guis
 	Vec2f origin = rect.pos;
 	AnchorArray anchors;
-	anchors[GUIAnchorID.TOP_LEFT]      = (GuiAnchor)origin + {0, 0};
+	anchors[GUIAnchorID.TOP_LEFT]      = (GuiAnchor)origin;
     anchors[GUIAnchorID.TOP_CENTER]    = (GuiAnchor)origin + {rect.w / 2, 0};
     anchors[GUIAnchorID.TOP_RIGHT]     = (GuiAnchor)origin + {rect.w, 0};
     anchors[GUIAnchorID.CENTER_LEFT]   = (GuiAnchor)origin + {0, rect.h / 2};
@@ -134,7 +134,7 @@ fn AnchorArray initAnchors(RLRectangle rect)
 *>
 fn void updateAnchors(AnchorList* anchors, Vec2f pos, Vec2f size)
 {
-	(*anchors)[GUIAnchorID.TOP_LEFT]      = (GuiAnchor)pos + {0, 0};
+	(*anchors)[GUIAnchorID.TOP_LEFT]      = (GuiAnchor)pos;
     (*anchors)[GUIAnchorID.TOP_CENTER]    = (GuiAnchor)pos + {size.x / 2, 0};
     (*anchors)[GUIAnchorID.TOP_RIGHT]     = (GuiAnchor)pos + {size.x, 0};
     (*anchors)[GUIAnchorID.CENTER_LEFT]   = (GuiAnchor)pos + {0, size.y / 2};
@@ -541,6 +541,11 @@ fn bool GUIRect.active_visible_infocus(&self) @inline
 	return (self.active() && !self.hidden() && self.asFocus());
 }
 
+fn bool GUIRect.active_visible_infocus_isMouseOver(&self) @inline 
+{
+	return (self.active() && !self.hidden() && self.can_be_interacted());
+}
+
 //    WARNING(HM)
 //    If the 2D camera view is changed in any way besides moving in x and y
 //    like if the camera is zoomed or the camera is rotated, this will break.
@@ -789,10 +794,12 @@ struct GUIWidget (WidgetInterface, SaveSystemInterface, Printable)
     int kind;
 
     GUIWindow* parent_window;
+
     // For binding. One single binding for now, 
 	// in the future we may have multiple bindings, 
 	// if I come up with a good system for that...
     GUIWidget* other;
+
     // for linking
     GUIWidget* next; // for linked list of widgets
 

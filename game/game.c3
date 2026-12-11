@@ -319,11 +319,11 @@ const int SMALLCHAR_HEIGHT @Hardcode @public = 16;
 const int BIGCHAR_WIDTH	 @Hardcode @public = 16;
 const int BIGCHAR_HEIGHT @Hardcode @public = 16;
 
-const PHYS_DEFAULT_SUBSTEPS @feat(PHYSICS_BOX2D) = 4;
-const PHYS_DEFAULT_TIMESTEP @feat(PHYSICS_BOX2D) = 1.0f / 60.0f; // 60fps @Hardcode
+const PHYS_DEFAULT_SUBSTEPS @feat(_PHYSICS_BOX2D) = 4;
+const PHYS_DEFAULT_TIMESTEP @feat(_PHYSICS_BOX2D) = 1.0f / 60.0f; // 60fps @Hardcode
 // world/game gravity info (still not used for anything...)
-const B2Vec2 GRAVITY_VEC    @feat(PHYSICS_BOX2D) = {0.0f, -10.0f};
-const float GRAVITY_VALUE   @feat(PHYSICS_BOX2D) = 9.80665f; // meters/sec2
+const B2Vec2 GRAVITY_VEC    @feat(_PHYSICS_BOX2D) = {0.0f, -10.0f};
+const float GRAVITY_VALUE   @feat(_PHYSICS_BOX2D) = 9.80665f; // meters/sec2
 //
 
 // Game Info
@@ -331,7 +331,7 @@ import engine::sys::licensee;
 alias lic = module engine::sys::licensee;
 //
 
-alias B2dListBodiesToBeRemoved @feat(PHYSICS_BOX2D) = List{B2BodyId};
+alias B2dListBodiesToBeRemoved @feat(_PHYSICS_BOX2D) = List{B2BodyId};
 // #endregion Constants
 
 // #region Alias
@@ -355,9 +355,9 @@ faultdef GAME_WINDOW_INIT_FAILED,
          GAME_NO_USER_SAVE_FOLDER,
          GAME_NO_DATA_FOLDER;
 
-enum GameMode : char @public 
+constset GameMode : inline char @public 
 {
-    NONE,
+    NONE = 0,
     STARTING,
     INTRO,
     MENU,
@@ -395,6 +395,10 @@ struct STAudio_options @packed
 }
 */
 // 
+struct DataDirsList
+{
+	String[] paths;
+}
 
 struct Game (SaveSystemInterface) @local 
 {
@@ -419,10 +423,10 @@ struct Game (SaveSystemInterface) @local
     //
 
     // microui
-    MU_Context* mu_ctx @feat(MICROUI_ENABLE); // microui context, used for the micro gui system
-    bool show_microui_test_frames @feat(MICROUI_ENABLE);
-    bool show_statistics @feat(MICROUI_ENABLE); // show statistics window
-    RLTexture2D mu_font_atlas @feat(MICROUI_ENABLE); // microui font texture
+    MU_Context* mu_ctx @feat(_GUI_MICROUI); // microui context, used for the micro gui system
+    bool show_microui_test_frames @feat(_GUI_MICROUI);
+    bool show_statistics @feat(_GUI_MICROUI); // show statistics window
+    RLTexture2D mu_font_atlas @feat(_GUI_MICROUI); // microui font texture
     //
 
     // script engine
@@ -430,20 +434,20 @@ struct Game (SaveSystemInterface) @local
     //
 
     // mujs script engine
-    MUState* mujs_state @feat(MUJS_ENABLE); // mujs context
+    MUState* mujs_state @feat(_SCRIPTSYS_MUJS); // mujs context
     //
 
     // LUA script engine
-    LUAState* lua_state @feat(LUA_ENABLE); // lua context
-    LUADebug* lua_debug @feat(LUA_ENABLE); // lua debug context
+    LUAState* lua_state @feat(_SCRIPTSYS_LUA); // lua context
+    LUADebug* lua_debug @feat(_SCRIPTSYS_LUA); // lua debug context
     //
 
     GameMode mode;
 	PerfOption quality;
 
     // Game editor
-    Editor editor @feat(MICROUI_ENABLE);
-    //bool show_editor @feat(MICROUI_ENABLE));
+    Editor editor @feat(_GUI_MICROUI);
+    //bool show_editor @feat(_GUI_MICROUI));
     //
 
     // defaults
@@ -523,15 +527,15 @@ struct Game (SaveSystemInterface) @local
     BoidManager boidManager1 @if($defined(BOIDS_ENABLE));
         
     // physics engine world
-    B2WorldId physWorldId @feat(PHYSICS_BOX2D);
-    bool pause_phys_simulation @feat(PHYSICS_BOX2D);
-    float phys_time_step @feat(PHYSICS_BOX2D);
-    int phys_substep_count @feat(PHYSICS_BOX2D); // simulation quality;
-    B2DebugDraw phys_debug @feat(PHYSICS_BOX2D);
+    B2WorldId physWorldId @feat(_PHYSICS_BOX2D);
+    bool pause_phys_simulation @feat(_PHYSICS_BOX2D);
+    float phys_time_step @feat(_PHYSICS_BOX2D);
+    int phys_substep_count @feat(_PHYSICS_BOX2D); // simulation quality;
+    B2DebugDraw phys_debug @feat(_PHYSICS_BOX2D);
     
-    B2BodyId    phys_grd_bodyid @feat(PHYSICS_BOX2D);
-	B2dListBodiesToBeRemoved phys_BodiesScheduledForRemoval @feat(PHYSICS_BOX2D);
-    B2Polygon   phys_grd_box @feat(PHYSICS_BOX2D);
+    B2BodyId    phys_grd_bodyid @feat(_PHYSICS_BOX2D);
+	B2dListBodiesToBeRemoved phys_BodiesScheduledForRemoval @feat(_PHYSICS_BOX2D);
+    B2Polygon   phys_grd_box @feat(_PHYSICS_BOX2D);
     //
     
     String app_name;
@@ -543,6 +547,11 @@ struct Game (SaveSystemInterface) @local
     String app_base_folder;
     
     String app_save_folder;
+
+	// All folders paths defined inside the game "data" folder should be
+	// registered in paths.ls file and they will be read and saved on this
+	// array at game start time
+	DataDirsList dataDirs;
 
     // save game message
     bool showSaveMessage;
@@ -580,7 +589,7 @@ Game* pContext @public = &local_game;
 
 // Video playback
 // Place where game videos data are stored
-VideoCabinet* vidCabinet @public @feat(VIDEO_PLAYBACK_ENABLE);
+VideoCabinet* vidCabinet @public @feat(_VIDEO_PLAYBACK);
 // end
 
 fn void Game.save(&self, SaveFile* file) @dynamic
@@ -590,7 +599,7 @@ fn void Game.save(&self, SaveFile* file) @dynamic
     svs::writeBool(file, self.should_quit);
     svs::writeBool(file, self.msgbox_showing);
     svs::writeBool(file, self.is_modded_game);
-    svs::writeInt(file, self.mode.ordinal);
+    svs::writeChar(file, self.mode);
     svs::writeTexture2D(file, &self.default_texture);
     svs::writeShader(file, &self.default_shader);
     // should I save pointers!?
@@ -643,7 +652,7 @@ fn void Game.reload(&self, SaveFile* file) @dynamic
     svs::readBool(file, &self.should_quit);
     svs::readBool(file, &self.msgbox_showing);
     svs::readBool(file, &self.is_modded_game);
-    svs::readChar(file, &self.mode.ordinal);
+    svs::readChar(file, &self.mode);
     svs::readTexture2D(file, &self.default_texture);
     /*
     svs::readShader(file, &self.default_shader);
@@ -747,7 +756,7 @@ fn void freeEntities(Game* game) @MyInline
     }
 }
 
-fn void b2d_mark_for_removal(B2BodyId bid) @feat(PHYSICS_BOX2D)
+fn void b2d_mark_for_removal(B2BodyId bid) @feat(_PHYSICS_BOX2D)
 {
 	foreach(_bid : local_game.phys_BodiesScheduledForRemoval)
 	{
@@ -758,7 +767,7 @@ fn void b2d_mark_for_removal(B2BodyId bid) @feat(PHYSICS_BOX2D)
 	local_game.phys_BodiesScheduledForRemoval.push(bid);
 }
 
-fn void b2d_remove_marked_bodies() @feat(PHYSICS_BOX2D)
+fn void b2d_remove_marked_bodies() @feat(_PHYSICS_BOX2D)
 {
 	foreach(bid : local_game.phys_BodiesScheduledForRemoval)
 	{
@@ -1175,7 +1184,7 @@ fn void Game.unload(&self)
     freeEntities(self);
     self.unloadDefaultAssets();
 
-$if $feat(MICROUI_ENABLE):
+$if $feat(_GUI_MICROUI):
     if(self.mu_ctx) {
         mem::free(self.mu_ctx);
         self.mu_ctx = null;
@@ -1346,7 +1355,7 @@ fn void update_game_cursor(int screen_w, int screen_h) @public
         desired_cursor_size = math::floor(GAME_CURSOR_SCALER * screen_h);
     }
     else if(UNITS == Units.METER) {
-        desired_cursor_size = math::floor(GAME_CURSOR_SCALER * misc::pixelsToMeters((uint)screen_h));
+        desired_cursor_size = math::floor(GAME_CURSOR_SCALER * misc::pix2m((uint)screen_h));
     }
 
     if(cursor_h > desired_cursor_size) {
@@ -1394,7 +1403,7 @@ fn void gameHandleGeneralControls() @local
         //local_game.msgbox_showing = true;
     //}
 
-	$if $feat(PHYSICS_BOX2D):
+	$if $feat(_PHYSICS_BOX2D):
     if (rl::isKeyPressed(rl::KEY_P)) {
         local_game.pause_phys_simulation = !local_game.pause_phys_simulation;
     }
@@ -1435,7 +1444,7 @@ fn void gameHandleGeneralControls() @local
         menu::exit();
     }
 
-$if $feat(MUJS_ENABLE):
+$if $feat(_SCRIPTSYS_MUJS):
      if(rl::isKeyPressed(rl::KEY_F6)) 
      {
         // TODO(HM) make a file watcher for scripts and automatically reload them
@@ -1520,7 +1529,7 @@ fn void onUpdate() @local
 
         input::manager.update();
 
-		$if $feat(MICROUI_ENABLE):
+		$if $feat(_GUI_MICROUI):
 			mu::process_input(local_game.mu_ctx);
 		$endif
 
@@ -1558,11 +1567,11 @@ fn void onUpdate() @local
             set_uniform_shader_screen(local_game.current_global_shader);
 		}
 
-		$if $feat(LUA_ENABLE):
+		$if $feat(_SCRIPTSYS_LUA):
             lua::updateGameLuaGlobals();
         $endif
 
-    $if $feat(VIDEO_PLAYBACK_ENABLE):
+    $if $feat(_VIDEO_PLAYBACK):
         if(local_game.mode != INTRO)
         {
             // intro does its own video timing
@@ -1576,7 +1585,7 @@ fn void onUpdate() @local
         }
         
         // physics engine
-		$if $feat(PHYSICS_BOX2D):
+		$if $feat(_PHYSICS_BOX2D):
         if(local_game.pause_phys_simulation == false && rl::isWindowFocused())
         {
 			//float deltaTime = rl::getFrameTime();
@@ -2043,7 +2052,7 @@ fn void onPostGUIDraw(int screenWidth, int screenHeight) @public
 fn void onGuiDraw(int screenWidth, int screenHeight) @public @MyInline 
 {
     // videos playback
-    $if $feat(VIDEO_PLAYBACK_ENABLE):
+    $if $feat(_VIDEO_PLAYBACK):
         if(local_game.mode != INTRO)
 		{
             vidCabinet.draw();
@@ -2053,7 +2062,7 @@ fn void onGuiDraw(int screenWidth, int screenHeight) @public @MyInline
     // draw custom gui code
     gui::gpWindowManager.draw(screenWidth, screenHeight);
 
-    $if $feat(MICROUI_ENABLE):
+    $if $feat(_GUI_MICROUI):
         if(local_game.show_microui_test_frames && mu::open_frames.len() == 0)
 		{
 			// disable microui focus if no frames are open
@@ -2270,7 +2279,7 @@ fn void handle_cmdline(String[] args_list)
             if(arg.has_spaces()) arg.remove_spaces();
 
             // get the next command to handle and strip the plus sign...
-			cmd_arg = arg.trim(COMMAND_CHAR);
+			cmd_arg = arg.trim_left(COMMAND_CHAR);
 
 			// now look ahead to see what kind of arg comes next
             // so we know what command we are dealing with...
@@ -2289,18 +2298,8 @@ fn void handle_cmdline(String[] args_list)
                     cmd_is_standalone = true;
                     // so go on parsing this command...
                 }
-                else if( next == "=" )
-                {
-                    arg_is_value = true;
-                    // if we are equals, is expected the next arg to be a value 
-                    // so just skip us.
-                    // WARMING(HM) makes no testing here 
-                    // to see if there's something valid after the equals!!
-                    continue; // to next arg to parse the value
-                }
                 else // we assume the next argument is a value, 
-                {
-                    
+                { 
                     // we will look later if is a valid one...
                     arg_is_value = true;
                     continue; // to next argument to parse the value
@@ -2448,7 +2447,7 @@ fn void handle_cmdline(String[] args_list)
 					r_fullscreen.set("0");
 					log::warning(FILE, "cmdline arg '%s' is overriding r_fullscreen cvar value.", cmd_arg); 
 				}
-			case "g_log":
+			/*case "g_log":
 				$if $feat(_DEBUG):
 					if(!(bool)(log::g_log.flags & CvFlag.INT)) unreachable();
 				$endif
@@ -2460,7 +2459,7 @@ fn void handle_cmdline(String[] args_list)
 					}
 				} else {
 					log::g_log.set("0");
-				} 
+				} */
 			case "r_mode":
 				if(ivalue >= 0 && ivalue <= SCREEN_RES.len - 1) 
 				{
@@ -2835,6 +2834,33 @@ $endif
     log::tofile("---------------------------------------------\n");
     $endif // $if $defined(env::WIN32)
 // #endregion
+
+    @off()
+	{
+        //File js_data = fs::openFile(fs::getApplicationDirectory().tconcat("paths.ls"))!;
+        //defer js_data.close();
+        //JSCObject* path_list = load_jsonc_obj(fs::getApplicationDirectory().tconcat("paths.ls"))!;
+        JSCObject* path_list = load_jsonc_obj(local_game.app_exe_dir.tconcat("paths.ls"))!;
+        defer free_jsonc( obj: path_list );
+
+        log::info(CONSOLE, "Data Directories:");
+        log::info(CONSOLE, "---------------------------------------------");
+        // NOTE(HM) json::unmarshal "is broken", meaning I add to edit the standard library
+        // source code, to make it work in this case. 
+        // But that, is not a good solution because next compiler version, it may break again,
+        // so right now I decided to use object::unmarshal_to instead that works by default. 
+        //String data = fs::readEntireFile2(js_data)!;
+        //HMPathsList ptsList = json::unmarshal(tmem, data, HMPathsList)!;
+        object::unmarshal_to(tmem, path_list, &local_game.dataDirs)!;
+        if(local_game.dataDirs.paths.len)
+        {
+            foreach(path : local_game.dataDirs.paths)
+            {
+                log::info(CONSOLE, "\"%s\"", path);
+            }
+        }
+        log::info(CONSOLE, "---------------------------------------------");
+	};
 
 // NOTE(HM) 
     // This registers all global game cvars ("console" variables) and 
@@ -3220,7 +3246,7 @@ $endif
     //===============================//
     //========= Init Window ======== //
     String window_name = string::tformat("%s %s %s", local_game.app_name, lic::GAME_VERSION, version::ENGINE);
-    $if $feat(BACKEND_RAYLIB) || $feat(BACKEND_RGFW):
+    $if $feat(_BACKEND_RAYLIB) || $feat(BACKEND_RGFW):
        
         WindowHandle window = local_game.render.createWindow(
             title: window_name,
@@ -3311,7 +3337,7 @@ $endif
             {
                 int w,h;
                 Vec2f mpos;
-                $if $feat(BACKEND_RAYLIB) || $feat(BACKEND_RGFW):
+                $if $feat(_BACKEND_RAYLIB) || $feat(BACKEND_RGFW):
                     w = local_game.render.getMonitorPhysicalWidth((uint)i);
                     h = local_game.render.getMonitorPhysicalHeight((uint)i);
                     mpos = local_game.render.getMonitorPosition((uint)i);
@@ -3337,7 +3363,7 @@ $endif
 
             local_game.screen.index = displayIndex;
             local_game.screen.id    = displayIndex + 1;
-            $if $feat(BACKEND_RAYLIB) || $feat(BACKEND_RGFW):
+            $if $feat(_BACKEND_RAYLIB) || $feat(BACKEND_RGFW):
                 local_game.render.setMainMonitor((uint)local_game.screen.index);
             $else
                 rl::setWindowMonitor((uint)local_game.screen.index);
@@ -3349,7 +3375,7 @@ $endif
     
     // @Todo 
     // Support setting frame rate value on main menu?
-    $if $feat(BACKEND_RAYLIB) || $feat(BACKEND_RGFW):
+    $if $feat(_BACKEND_RAYLIB) || $feat(BACKEND_RGFW):
         local_game.screen.displayHz = local_game.render.getMonitorRefreshRate((uint)local_game.screen.index);
     $else
         local_game.screen.displayHz = rl::getMonitorRefreshRate((uint)local_game.screen.index);
@@ -3428,7 +3454,7 @@ $endif
 // #endregion Window initialization
 
 // #region physics engine
-$if $feat(PHYSICS_BOX2D):
+$if $feat(_PHYSICS_BOX2D):
     log::tofile("Starting Physics Engine:");
     log::tofile("---------------------------------------------");
     // TODO(HM) refactor this into a physics engine module that wraps box2d?
@@ -3540,7 +3566,7 @@ $endif
     initFonts();
     //
 
-$if $feat(MICROUI_ENABLE):
+$if $feat(_GUI_MICROUI):
     // #region MicroUI initialization
     log::tofile("Initializing MicroUI:");
     log::tofile("---------------------------------------------");
@@ -3572,7 +3598,7 @@ $endif
     }
 
     //  init video library
-	$if $feat(VIDEO_PLAYBACK_ENABLE):
+	$if $feat(_VIDEO_PLAYBACK):
 	log::tofile("Initializing Video Player:");
     vid::initVideoCabinet(&vidCabinet)!;
 	log::tofile("---------------------------------------------\n");
@@ -3594,7 +3620,7 @@ $if $defined(SCRIPT_ENGINE):
 $endif
 
     // test mujs initialization
-$if $feat(MUJS_ENABLE):
+$if $feat(_SCRIPTSYS_MUJS):
     local_game.mujs_state = mujs::new_state();
     if(local_game.mujs_state) 
     {
@@ -3619,7 +3645,7 @@ $if $feat(MUJS_ENABLE):
 $endif
 
     // test LUA initialization
-$if $feat(LUA_ENABLE):
+$if $feat(_SCRIPTSYS_LUA):
     lua::createVirtualMachine(&local_game.lua_state);
     if(local_game.lua_state) 
     {
@@ -3698,7 +3724,7 @@ $if $feat(LUA_ENABLE):
     }
 $endif
 
-$if $feat(UMKA_ENABLE):
+$if $feat(_SCRIPTSYS_UMKA):
     /*
     Umka* umkaContext = umka::alloc();
     String umScriptMain = local_game.app_base_folder.tconcat("scripts/main.um");
@@ -3885,7 +3911,7 @@ $endif
     $endif
 
     //  init test video
-	$if $feat(VIDEO_PLAYBACK_ENABLE) && $defined(TEST_VIDEO):
+	$if $feat(_VIDEO_PLAYBACK) && $defined(TEST_VIDEO):
         if(game::vidCabinet)
 		{
 			//String vid_name = "epiwarn";
@@ -3928,7 +3954,7 @@ fn void onExit()
     // make sure to release all assets last, so you don't try to release a asset that is already released.
     asstManager.releaseAllAssets();
 
-$if $feat(WREN_ENABLE):
+$if $feat(_SCRIPTSYS_WREN):
     log::tofile("close wren Script Engine: %s", wren::VERSION_STRING);
     log::tofile("---------------------------------------------");
     local_game.script_eng.deinit();
@@ -3936,7 +3962,7 @@ $if $feat(WREN_ENABLE):
     log::tofile("---------------------------------------------\n");
 $endif
 
-$if $feat(ANGEL_ENABLE):
+$if $feat(_SCRIPTSYS_ANGEL):
     log::tofile("close angel Script Engine: %s", angel::VERSION_STRING);
     log::tofile("---------------------------------------------");
     if(local_game.asEngine != null) {
@@ -3947,7 +3973,7 @@ $if $feat(ANGEL_ENABLE):
     log::tofile("---------------------------------------------\n");
 $endif
 
-$if $feat(MUJS_ENABLE):
+$if $feat(_SCRIPTSYS_MUJS):
     log::tofile("close mujs Script Engine: %s", mujs::VERSION_STRING);
     log::tofile("---------------------------------------------");
     if(local_game.mujs_state) {
@@ -3959,7 +3985,7 @@ $if $feat(MUJS_ENABLE):
     log::tofile("---------------------------------------------\n");
 $endif
 
-$if $feat(LUA_ENABLE):
+$if $feat(_SCRIPTSYS_LUA):
     /*
     lua_State * L = luaL_newstate(); 
       luaL_dostring(L, "a = 10 + 5"); 
@@ -3984,7 +4010,7 @@ $if $feat(LUA_ENABLE):
 $endif
 
     // close physics engine
-	$if $feat(PHYSICS_BOX2D):
+	$if $feat(_PHYSICS_BOX2D):
     box2d::deinitDebugDraw(&local_game.phys_debug);
     if(local_game.physWorldId.isValid()) {
         log::tofile("Destroying physics engine.");
@@ -3993,7 +4019,7 @@ $endif
     }
     $endif
 
-	$if $feat(VIDEO_PLAYBACK_ENABLE):
+	$if $feat(_VIDEO_PLAYBACK):
 	log::tofile("Deinitializing Video Player:");
         if(vidCabinet) {
             vid::deinitVideoCabinet(vidCabinet);
@@ -4016,7 +4042,7 @@ $endif
         misc::freeDebugLines();
     }
 
-    $if $feat(BACKEND_RAYLIB) || $feat(BACKEND_RGFW):
+    $if $feat(_BACKEND_RAYLIB) || $feat(BACKEND_RGFW):
         local_game.render.shutdown();
     $else
         rl::closeWindow();
@@ -4286,7 +4312,7 @@ fn void doOneFrame()
 {
     telem::@profile_zone("Game Loop")
     {
-        $if $feat(BACKEND_RAYLIB) || $feat(BACKEND_RGFW):
+        $if $feat(_BACKEND_RAYLIB) || $feat(BACKEND_RGFW):
         while(rl::windowShouldClose() != true) 
         {
 			@profile_zone("gameDoOneFrame", OFF)
@@ -4336,7 +4362,7 @@ fn void doOneFrame()
                         local_game.time_sec = (float)rl::getTime();
                         local_game.time_ms  = misc::@sec2ms(local_game.time_sec);
 
-                        $if $feat(LUA_ENABLE):
+                        $if $feat(_SCRIPTSYS_LUA):
                         lua::updateGameLuaGlobals();
                         $endif
 
@@ -4535,7 +4561,7 @@ fn void settings_window(MU_Context* ctx)
 
 fn void showSettingsWindow()
 {
-$if $feat(MICROUI_ENABLE):
+$if $feat(_GUI_MICROUI):
 	if(skip_config.getBool()) return; // skip showing the settings window if the user has chosen to skip it in the settings file.
 	
     ZString font_path = rl::getApplicationDirectory().str_view().tconcat("data\\images\\mu_atlas.png").zstr_tcopy();

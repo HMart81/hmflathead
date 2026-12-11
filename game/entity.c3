@@ -88,8 +88,8 @@ constdef EntTh : inline int
 const MIN_VISUAL_SIZE_VALUE @if(game::UNITS == Units.PIXEL) @Hardcode = 1;
 const MIN_VISUAL_SIZE_VALUE @if(game::UNITS == Units.METER) @Hardcode = 0.10f; // 10 cm
 
-const MIN_PHYSICS_SIZE_VALUE @if($defined(PHYSICS_BOX2D) &&& @if(game::UNITS == Units.METER)) @Hardcode = MIN_VISUAL_SIZE_VALUE;
-//const Vec2f MIN_ENTITY_PHYSICS_SIZE @feat(PHYSICS_BOX2D)) = {MIN_PHYSICS_SIZE_VALUE, MIN_PHYSICS_SIZE_VALUE};
+const MIN_PHYSICS_SIZE_VALUE @if($defined(_PHYSICS_BOX2D) &&& @if(game::UNITS == Units.METER)) @Hardcode = MIN_VISUAL_SIZE_VALUE;
+//const Vec2f MIN_ENTITY_PHYSICS_SIZE @feat(_PHYSICS_BOX2D)) = {MIN_PHYSICS_SIZE_VALUE, MIN_PHYSICS_SIZE_VALUE};
 
 const Vec2i MIN_ENTITY_VISUAL_SIZE  = {MIN_VISUAL_SIZE_VALUE, MIN_VISUAL_SIZE_VALUE};
 
@@ -125,7 +125,7 @@ struct HMEntity (SaveSystemInterface)
     HMEntity* parent;
 	TargetList targets; // list of other entities that are targets for this entity, activated in certain situations
     // physics
-    B2BodyId physics @feat(PHYSICS_BOX2D);
+    B2BodyId physics @feat(_PHYSICS_BOX2D);
     //
 	MoveDir move_dir; // right now mostly used for the player entity
 	int health; // should all entities have a health value?
@@ -155,7 +155,7 @@ fn void HMEntity.save(&self, SaveFile* file) @dynamic
 			svs::writeString(file, target.name);
 		}
 	}
-	$if $feat(PHYSICS_BOX2D):
+	$if $feat(_PHYSICS_BOX2D):
 	// todo save physics body
 	$endif
 	svs::writeInt(file, self.move_dir.ordinal);
@@ -250,7 +250,7 @@ $if $feat(_DEBUG):
 	log::info(FILE, "Created entity-> %s.", self.name);
 $endif
     
-	$if $feat(PHYSICS_BOX2D):
+	$if $feat(_PHYSICS_BOX2D):
 	// make sure theres no previous physics body
 	assert(self.physics.isValid() == false);
     // define the body
@@ -282,7 +282,7 @@ $endif
     shapeDef.density          = 1.0f;
     shapeDef.friction         = 0.3f;
 	box2d::createPolygonShape(self.physics, &shapeDef, &dynamicBox);
-	$endif // PHYSICS_BOX2D
+	$endif // _PHYSICS_BOX2D
     
 	self.onSpawn("entityBase");
 	self.born(); // set the entity as alive, so it can be used
@@ -340,7 +340,7 @@ fn void HMEntity.unbind(&self)
 
 fn Vec2f HMEntity.getPosition(&self) @inline
 {
-	$if $feat(PHYSICS_BOX2D):
+	$if $feat(_PHYSICS_BOX2D):
 	return self.physics.getPosition();
 	$else
 	return self.sprite.getPosition();
@@ -745,7 +745,7 @@ fn void HMEntity.move(&self)
 	if(self.hidden()) return;
 	if(self.isDead()) return;
 
-	$if $feat(PHYSICS_BOX2D):
+	$if $feat(_PHYSICS_BOX2D):
     // update visuals based on physics movement
     // && box2d::body_GetType(self.physics) == box2d::DYNAMIC
     if(((Vec2f)self.physics.getLinearVelocity()).length() > 0.0f ) {
@@ -956,7 +956,7 @@ fn void cloneEntity( HMEntity* dest, HMEntity* src )
 ///////////////////////////////////
 /// HMEntity script events
 ///////////////////////////////////
-fn void event_getName(UmkaStackSlot *params, UmkaStackSlot *result) @feat(UMKA_ENABLE)
+fn void event_getName(UmkaStackSlot *params, UmkaStackSlot *result) @feat(_SCRIPTSYS_UMKA)
 {
 	//HMEntity *ent = (HMEntity *)umkaGetParam(params, 0);
 	//@todo();
@@ -967,7 +967,7 @@ fn void event_getName(UmkaStackSlot *params, UmkaStackSlot *result) @feat(UMKA_E
     api.umkaGetResult(params, result).ptrVal = api.umkaMakeStr(umk, ent.name.zstr_tcopy());
 }
 
-fn void event_getID(UmkaStackSlot *params, UmkaStackSlot *result) @feat(UMKA_ENABLE)
+fn void event_getID(UmkaStackSlot *params, UmkaStackSlot *result) @feat(_SCRIPTSYS_UMKA)
 {
 	Umka *umk = umka::getInstance(result);
     UmkaAPI *api = umk.getAPI();
@@ -980,7 +980,7 @@ fn void event_getID(UmkaStackSlot *params, UmkaStackSlot *result) @feat(UMKA_ENA
 /// HMEntity script callbacks
 ///////////////////////////////////
 
-fn void getMinc(WrenVM* vm) @feat(WREN_ENABLE)
+fn void getMinc(WrenVM* vm) @feat(_SCRIPTSYS_WREN)
 {
 	vm.ensureSlots(1); // slot 0 is the caller (and return slot), slots after that are the fn arguments slots
 	HMEntity* ent = (HMEntity*)vm.getSlotForeign(0);
@@ -989,7 +989,7 @@ fn void getMinc(WrenVM* vm) @feat(WREN_ENABLE)
 	vm.setSlotHandle(0, &handle);
 }
 
-fn void getMaxc(WrenVM* vm) @feat(WREN_ENABLE)
+fn void getMaxc(WrenVM* vm) @feat(_SCRIPTSYS_WREN)
 {
 	vm.ensureSlots(1); // slot 0 is the caller (and return slot), slots after that are the fn arguments slots
 	HMEntity* ent = (HMEntity*)vm.getSlotForeign(0);

@@ -149,40 +149,40 @@ EXES_TO_CLEAN := $(wildcard $(BUILD_PATH)/*.exe)
 DEBUG_GAME_ARGUMENTS := +developer +r_fullscreen 2 +editor +r_mode 15 +skip_intro 0
 RELEASE_GAME_ARGUMENTS := +r_fullscreen 1 +r_mode 23
 
-# in c3 you need to use $feat or $feat in newer compilers...) to check for this 
+# in c3 you need to use $feat "in newer compilers" to check for this features 
 # C3 $defined() doesn't work for this...
-# example $feat(MICROUI_ENABLE)
+# example usage in c3 code:  $feat(_GUI_MICROUI)
 FEATURES :=\
-	-D VMEM_TEMP\
-	-D MICROUI_ENABLE\
-	-D BACKEND_RAYLIB\
-	-D TSODING_SHLEX\
-	-D VIDEO_PLAYBACK_ENABLE
-#   -D PHYSICS_BOX2D\
-#	-D RGUI_ENABLE\
+	-D _VMEM_TEMP\
+	-D _GUI_MICROUI\
+	-D _BACKEND_RAYLIB\
+	-D _TSODING_SHLEX\
+	-D _VIDEO_PLAYBACK
+#   -D _PHYSICS_BOX2D\
+#	-D _GUI_RGUI\
 
 ifeq ($(SCRIPT_LANG), umka)
-DEBUG_DEFINES := -D _DEBUG $(FEATURES) -D UMKA_ENABLE
+DEBUG_DEFINES := -D _DEBUG $(FEATURES) -D _SCRIPTSYS_UMKA
 else
 ifeq ($(SCRIPT_LANG), wren)
-DEBUG_DEFINES := -D _DEBUG $(FEATURES) -D WREN_ENABLE
+DEBUG_DEFINES := -D _DEBUG $(FEATURES) -D _SCRIPTSYS_WREN
 else
 ifeq ($(SCRIPT_LANG), mujs)
-DEBUG_DEFINES := -D _DEBUG $(FEATURES) -D MUJS_ENABLE
+DEBUG_DEFINES := -D _DEBUG $(FEATURES) -D _SCRIPTSYS_MUJS
 else
-DEBUG_DEFINES := -D _DEBUG $(FEATURES) -D LUA_ENABLE
+DEBUG_DEFINES := -D _DEBUG $(FEATURES) -D _SCRIPTSYS_LUA
 endif
 endif
 endif
 #-D _PROFILE
 ########## available script engines ##########
-#-D WREN_ENABLE
-#-D MUJS_ENABLE
-#-D LUA_ENABLE
-#-D ANGEL_ENABLE (not working yet)
+#-D _SCRIPTSYS_WREN
+#-D _SCRIPTSYS_MUJS
+#-D _SCRIPTSYS_LUA
+#-D _SCRIPTSYS_ANGEL (not working yet)
 ################################################
 
-RELEASE_DEFINES := -D _RELEASE $(FEATURES) -D UMKA_ENABLE
+RELEASE_DEFINES := -D _RELEASE $(FEATURES) -D _SCRIPTSYS_UMKA
 
 # compiler to use, right now there's only one, c3c
 CC := c3c.exe
@@ -213,7 +213,7 @@ comand_debug_run := cd ${CURDIR}/build/ & start $(APPLICATION_DEBUG_NAME).exe $(
 ################################### NOTE ############################################################
 #######  rules work like this:
 # 
-#     target (exe, dll, lib, etc) : depends on this files (if they change recompile)
+#     target (exe, dll, lib, etc) : depends on certain files (if they change recompile)
 #	  		and calls this cmd
 ######
 # the "all" rule is required to force rules "buildtype(name)" to be the only rules that run

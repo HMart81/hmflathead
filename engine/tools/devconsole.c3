@@ -26,7 +26,7 @@
 # 
 *********************************************************************************************************************************************/
 /* unfinished delete
-module engine::tools::console @private @feat($feat(MICROUI_ENABLE) &&& !$feat(RGUI_ENABLE));
+module engine::tools::console @private @feat($feat(_GUI_MICROUI) &&& !$feat(_GUI_RGUI));
 
 import std::io, std::core::ascii, std::collections::list;
 import std::math;

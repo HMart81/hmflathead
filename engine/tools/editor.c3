@@ -26,7 +26,7 @@
 # 
 *********************************************************************************************************************************************/
 
-module engine::tools::editor @private @if($feat(MICROUI_ENABLE) &&& !$feat(RGUI_ENABLE));
+module engine::tools::editor @private @if($feat(_GUI_MICROUI) &&& !$feat(_GUI_RGUI));
 /* TODO(HM): 
     - Implement the editor console.
     - Implement the editor file system.
@@ -1225,7 +1225,7 @@ fn void printCvarMatches( String s )
 
 // UNFINISHED!!!!!!!!!!!!!!
 /*
-module engine::tools::editor @private @feat($feat(RGUI_ENABLE));
+module engine::tools::editor @private @feat($feat(_GUI_RGUI));
 /* TODO(HM): 
     - Implement the editor console.
     - Implement the editor file system.

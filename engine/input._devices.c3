@@ -175,7 +175,7 @@ fn KBKeyPress KeyboardDevice.getlastKeyPress(self) @inline @pure
     };
 }
 
-fn bool KeyboardDevice.alredy_registered(self, _key) @local
+fn bool KeyboardDevice.alredy_registered(self, _key)
 {
     foreach(key : self.pressedkeys)
     {

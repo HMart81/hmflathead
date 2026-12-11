@@ -27,7 +27,7 @@
 *********************************************************************************************************************************************/
 /* UNFINISHED BACKEND INTERFACE */
 
-module engine::sys::framework::rendbackends::rndbkd @feat(BACKEND_RAYLIB);
+module engine::sys::framework::rendbackends::rndbkd @feat(_BACKEND_RAYLIB);
 
 import std::io, std::os::win32;
 import engine::misc;
@@ -74,7 +74,7 @@ fn RLFont getFontDefault() @inline => rl::getFontDefault();
 fn void unloadTexture(RLTexture2D tex) @inline => rl::unloadTexture(tex);
 
 //const BACKEND_NONE   = 0;
-//const BACKEND_RAYLIB = 1;
+//const _BACKEND_RAYLIB = 1;
 //const BACKEND_RGFW   = 2;
 
 alias WindowHandle @if(!env::WIN32) = void*; // on non-Windows

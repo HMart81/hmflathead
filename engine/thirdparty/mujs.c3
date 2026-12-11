@@ -32,7 +32,7 @@
 * This is implementation code for the micro java script language (mujs) lib. 
 ****************************************************************/
 
-module thirdparty::mujs @feat(MUJS_ENABLE) @export;
+module thirdparty::mujs @feat(_SCRIPTSYS_MUJS) @export;
 
 import std::io;
 import engine::logging::log;

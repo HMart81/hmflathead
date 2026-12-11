@@ -297,7 +297,7 @@ macro @metersToPixels($meters)
     @param minimum_size : `the minimum size in meters to return`
     @ensure return >= minimum_size
 *>
-fn float pixelsToMeters(uint pixels, float minimum_size = MINIMUM_SIZE_IN_METERS) @inline
+fn float pix2m(int pixels, float minimum_size = MINIMUM_SIZE_IN_METERS) @inline
 {
     if(pixels <= MINIMUM_SIZE_IN_PIXELS) return minimum_size;
     
@@ -562,25 +562,25 @@ macro Vec2f Matrix3f.multiply(&self, Vec2f v) {
 
 // region box2d non exported functions
 /// Make a rotation using an angle in radians
-fn B2Rot makeRot(float radians) @inline @feat(PHYSICS_BOX2D)
+fn B2Rot makeRot(float radians) @inline @feat(_PHYSICS_BOX2D)
 {
 	B2CosSin cs = box2d::computeCosSin( radians );
 	return (B2Rot){ cs.cosine, cs.sine };
 }
 
-fn B2Vec2 mulAdd( B2Vec2 a, float s, B2Vec2 b ) @inline @feat(PHYSICS_BOX2D)
+fn B2Vec2 mulAdd( B2Vec2 a, float s, B2Vec2 b ) @inline @feat(_PHYSICS_BOX2D)
 {
 	return (B2Vec2){ a[0] + s * b[0], a[1] + s * b[1] };
 }
 
 /// Get the angle in radians in the range [-pi, pi]
-fn float rot_GetAngle( B2Rot q ) @feat(PHYSICS_BOX2D) => box2d::atan2( q.s, q.c );
+fn float rot_GetAngle( B2Rot q ) @feat(_PHYSICS_BOX2D) => box2d::atan2( q.s, q.c );
 
 /// Get the x-axis
-fn B2Vec2 rot_GetXAxis( B2Rot q ) @feat(PHYSICS_BOX2D) => (B2Vec2) { q.c, q.s };
+fn B2Vec2 rot_GetXAxis( B2Rot q ) @feat(_PHYSICS_BOX2D) => (B2Vec2) { q.c, q.s };
 
 /// Get the y-axis
-fn B2Vec2 rot_GetYAxis( B2Rot q ) @feat(PHYSICS_BOX2D) => (B2Vec2) { -q.s, q.c };
+fn B2Vec2 rot_GetYAxis( B2Rot q ) @feat(_PHYSICS_BOX2D) => (B2Vec2) { -q.s, q.c };
 // end_region
 
 

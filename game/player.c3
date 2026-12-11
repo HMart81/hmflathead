@@ -112,7 +112,7 @@ fn void Player.init(&self, Vec2f origin)
     self.move_dir = NONE;
     
     // physics
-	$if $feat(PHYSICS_BOX2D):
+	$if $feat(_PHYSICS_BOX2D):
 	// destroy any previous physics body
 	if(self.physics.isValid()) {
 		game::b2d_mark_for_removal(self.physics);

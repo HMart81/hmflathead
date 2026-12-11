@@ -26,7 +26,7 @@
 # 
 *********************************************************************************************************************************************/
 
-module engine::sys::script_engine::scpt @feat(WREN_ENABLE);
+module engine::sys::script_engine::scpt @feat(_SCRIPTSYS_WREN);
 
 import std::io;
 import std::collections::list;
@@ -331,16 +331,16 @@ fn Script* ScriptEngine.getScript(&self, String name) @dynamic
 }
 
 /////////////////////////////////////////// Virtual Machine ///////////////////////////////////
-module engine::sys::script_engine::scpt @feat(WREN_ENABLE);
+module engine::sys::script_engine::scpt @feat(_SCRIPTSYS_WREN);
 
 struct ScriptVirtualMachine
 {
     uint id;
     // WREN
-    WrenVM* vm @feat($feat(WREN_ENABLE));
+    WrenVM* vm @feat($feat(_SCRIPTSYS_WREN));
     // LUA
-    LUAState* state @feat($feat(LUA_ENABLE));
-    LUADebug* debug @feat($feat(LUA_ENABLE)); // lua debug context
+    LUAState* state @feat($feat(_SCRIPTSYS_LUA));
+    LUADebug* debug @feat($feat(_SCRIPTSYS_LUA)); // lua debug context
 }
 
 fn void ScriptVirtualMachine.init(&self)
@@ -644,7 +644,7 @@ fn WrenForeignClassMethods bindForeignClass(WrenVM* vm, ZString script_name, ZSt
 //                          MUJS SCRIPT
 //
 //////////////////////////////////////////////////////////////////////////////
-module engine::sys::script_engine::scpt @feat(MUJS_ENABLE);
+module engine::sys::script_engine::scpt @feat(_SCRIPTSYS_MUJS);
 import thirdparty::mujs;
 
 import std::io;
@@ -950,7 +950,7 @@ fn Script* ScriptEngine.getScript(&self, String name) @dynamic
 //                          LUA SCRIPT
 //
 //////////////////////////////////////////////////////////////////////////////
-module engine::sys::script_engine::scpt @feat(LUA_ENABLE);
+module engine::sys::script_engine::scpt @feat(_SCRIPTSYS_LUA);
 import thirdparty::scripting::lua;
 
 import std::io;
@@ -1253,7 +1253,7 @@ fn Script* ScriptEngine.getScript(&self, String name) @dynamic
 //
 //////////////////////////////////////////////////////////////////////////////
 
-module engine::sys::script_engine::scpt @feat(UMKA_ENABLE);
+module engine::sys::script_engine::scpt @feat(_SCRIPTSYS_UMKA);
 
 import std::io;
 import std::collections::list;

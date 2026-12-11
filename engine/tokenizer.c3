@@ -35,6 +35,121 @@ import libc;
 import std::io, std::core::ascii;
 // end_region
 
+constset TokenType : short
+{
+	// simple tokens
+	UNKNOWN = 0,
+	PLUS,
+	MINUS,
+	EQUALS,
+	QUOTE,
+	OPENPAREN,
+	CLOSEPAREN,
+	COMMA,
+	COLON,
+	SEMICOLON,
+	ASTERISK,
+	OPENBRACKET,
+	CLOSEBRACKET,
+	OPENBRACE,
+	CLOSEBRACE,
+	ENDOFSTREAM,
+	// COMPLEX TOKENS
+	STRING,
+	IDENTIFIER,
+	NUMERIC
+}
+
+struct Token
+{
+	TokenType type;
+	String text;
+}
+
+fn bool Token.eq(self, Token other) @operator(==)
+{
+	return (self.text == other.text && self.type == other.type);
+}
+
+fn usz Token.ln(self) @operator(len)
+{
+	return self.text.len;
+}
+
+<*
+	@param [in] str : "a string representing the token"
+*>
+fn Token getToken(String str)
+{
+	Token token;
+	token.text = str.trim().tcopy();
+
+	switch (str)
+	{
+	case "+": token.type = TokenType.PLUS;
+	case "-": token.type = TokenType.MINUS;
+	case "=": token.type = TokenType.EQUALS;
+	case "(": token.type = TokenType.OPENPAREN;
+	case ")": token.type = TokenType.CLOSEPAREN;
+	case ",": token.type = TokenType.COMMA;
+	case ":": token.type = TokenType.COLON;
+	case ";": token.type = TokenType.SEMICOLON;
+	case "*": token.type = TokenType.ASTERISK;
+	case "[": token.type = TokenType.OPENBRACKET;
+	case "]": token.type = TokenType.CLOSEBRACKET;
+	case "{": token.type = TokenType.OPENBRACE;
+	case "}": token.type = TokenType.CLOSEBRACE;
+
+	case "\"": // "text" like String
+	{
+		token.type = TokenType.STRING;
+		if(token.text.ends_with("\"") == false)
+		{
+			unreachable("malformed string token '%s' in cmdline.", token.text);
+		}
+	}
+	default:
+		if (ascii::@is_alpha(str[0]))
+		{
+			token.type = TokenType.IDENTIFIER;
+		}
+		else if (ascii::@is_digit(str[0]))
+		{
+			token.type = TokenType.NUMERIC;
+		}
+		else
+		{
+			token.type = TokenType.UNKNOWN;
+		}
+	}
+
+	return token;
+}
+
+
+/*fn void Token.advance(&self, int count)  @inline
+{
+	if (self.len >= count)
+	{
+		// advance/shrink buffer characters by count
+		// and remove count from the buffer count
+		String txt = self.text.tcopy();
+		if(count)
+		{
+			self.text.trim_left(self.text[0:count]);
+		}
+	}
+	else
+	{
+		// advance/shrink to the end of the buffer
+		(*token)->text += (*token)->len;
+		(*token)->len = 0;
+	}
+}*/
+
+//********************************************************
+//********************************************************
+
 fn void advance(char** str, int count)  @inline
 {
 	if(count <= 0) return;

@@ -25,7 +25,7 @@
 # Hilario Martins, Rua de Sanguinhedo 1010 4850-545 Vieira Do Minho Portugal.
 # 
 *********************************************************************************************************************************************/
-module thirdparty::microui::mu @feat(MICROUI_ENABLE);
+module thirdparty::microui::mu @feat(_GUI_MICROUI);
 
 import std::io;
 import std::core::string::conv;

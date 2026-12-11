@@ -447,9 +447,9 @@ fn void takeScreenShot() @deprecated
     String shots_dir = game_context.app_root_dir.tconcat("screenshots\\");
     if(fs::directoryExists(shots_dir) == false) {
         bool~ sucess = fs::makeDirectory(shots_dir);
-        if(catch excuse = sucess) {
-            log::warning(Where.FILE, "Cannot create screenshots directory at: %s!\n\t -> excuse: %s", 
-                        shots_dir, excuse);
+        if(catch err = sucess) {
+            log::warning(Where.FILE, "Cannot create screenshots directory at: %s!\n\t -> err: %s", 
+                        shots_dir, err);
             $if $feat(_DEBUG):
                 unreachable();
             $endif
@@ -494,8 +494,8 @@ fn void takeScreenShot() @deprecated
         if(fs::changeDirectory(shots_dir)!! == true) 
         {
             bool? sucess = fs::fileSaveEntireBytes(shotname, shot);
-            if(catch excuse = sucess) {
-                log::warning(Where.CONSOLE, "failed to transfer file %s to %s with excuse: %s", shotname, shots_dir, excuse);
+            if(catch err = sucess) {
+                log::warning(Where.CONSOLE, "failed to transfer file %s to %s with err: %s", shotname, shots_dir, err);
             }
         }
     }
@@ -506,12 +506,12 @@ fn void moveScreenShots()
 {
     String shots_dir = game_context.app_root_dir.tconcat("screenshots\\");
     bool? sucess = fs::makeDirectory_IfNotExist(shots_dir);
-    if(catch excuse = sucess) { // will ignore if the directory already exists
-        log::warning(FILE, "Cannot create screenshots directory at: %s!\n\t -> excuse: %s", 
-                    shots_dir, excuse);
+    if(catch err = sucess) { // will ignore if the directory already exists
+        log::warning(FILE, "Cannot create screenshots directory at: %s!\n\t -> err: %s", 
+                    shots_dir, err);
         $if $feat(_DEBUG):
-            unreachable("Cannot create screenshots directory at: %s!\n\t -> excuse: %s", 
-                    shots_dir, excuse);
+            unreachable("Cannot create screenshots directory at: %s!\n\t -> err: %s", 
+                    shots_dir, err);
         $endif
     }
     
@@ -686,7 +686,7 @@ fn void RenderView.updateBounds(&self)
     };
 }
 
-fn B2AABBox RenderView.fromBoundsToPhysicsAABB(&self) @feat(PHYSICS_BOX2D)
+fn B2AABBox RenderView.fromBoundsToPhysicsAABB(&self) @feat(_PHYSICS_BOX2D)
 {
 	B2AABBox bb;
 	bb.lowerBound = self.bounds.minc; //rl::getScreenToWorld2D( { 0.0f, (float)self.h }, self.camera ).arr;
@@ -890,7 +890,7 @@ $endif
         // physics debug drawing
         // NOTE(HM) this is done here because I want it to draw
         // before/behind the gui and other debug stuff at the same time as the game entities.
-        $if $feat(PHYSICS_BOX2D):
+        $if $feat(_PHYSICS_BOX2D):
 			if(game::db_drawPhysics.getBool()) {
 				game_context.physWorldId.debugDraw(&game_context.phys_debug);
 			}

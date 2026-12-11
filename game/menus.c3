@@ -407,43 +407,48 @@ fn GUIWindow* mainMenuCreate(int screenWidth, int screenHeight)
 	return @desktop("MainMenu", MAINMENU_PAGE_COUNT; GUIWindow* desk_main)
 	{
 		desk_main.setColor(rl::DARKGRAY);
+		Vec2f screen_origin       = desk_main.getAnchor(GUIAnchorID.TOP_LEFT); //{screen_half_width, 0.0f};
+		Vec2f screen_top_center   = desk_main.getAnchor(GUIAnchorID.TOP_CENTER); //{screen_half_width, 0.0f};
 		Vec2f screen_center       = desk_main.getAnchor(GUIAnchorID.CENTER); //game::getScreenCenterPos();
 		float screen_half_width   = screen_center.x;
 		float screen_half_height  = screen_center.y;
-		Vec2f screen_top_center   = desk_main.getAnchor(GUIAnchorID.TOP_CENTER); //{screen_half_width, 0.0f};
-
+		int desk_w, desk_h;
+		desk_w = (int)desk_main.rect.w;
+		desk_h = (int)desk_main.rect.h;
 
 		// create window options
 		GUIWindow* window_options = mem::new(GUIWindow);
-		window_options.init("OptionsMenu", w: (int)(0.75f*desk_main.rect.w), h: (int)(0.75f*desk_main.rect.h));
+		window_options.init("OptionsMenu", w: (int)(0.75f*desk_w), h: (int)(0.75f*desk_h));
 		window_options.setColor(rl::GRAY);
 		desk_main.addPage(MAINMENU_OPTIONS, window_options);
 		window_options.desktop = desk_main;
+		// positioning
 		Vec2f page_options_offset = screen_center - window_options.getSize() / 2.0f;
 		window_options.setPositionV({
 			.x = page_options_offset.x,
 			.y = page_options_offset.y
 		});
-		Vec2f page_top_corner =  window_options.getAnchor(GUIAnchorID.TOP_CENTER);
+		Vec2f page_top_corner =  window_options.getAnchor(GUIAnchorID.TOP_LEFT);
 		// link the menus
 		// TODO change this to a virtual machine of states
 		// or a particular menu current state
 		// like case OPTIONS_OPEN: we are seeing the options page
 		// or even GUIWindow* current_page = &desk_main;
 		//desk_main.next = window_options;
-		window_options.previous = desk_main;
+		window_options.previous = window_options.desktop;
 		window_options.hide();
 
 		// create window extra
 		GUIWindow* window_extra = mem::new(GUIWindow);
-		window_extra.init("ExtraMenu",  w: (int)(0.75f*desk_main.rect.w), h: (int)(0.75f*desk_main.rect.h));
+		window_extra.init("ExtraMenu",  w: (int)(0.75f*desk_w), h: (int)(0.75f*desk_h));
 		window_extra.setColor(rl::GRAY);
 		desk_main.addPage(MAINMENU_EXTRA, window_extra);
 		window_extra.desktop = desk_main;
-		window_extra.setPositionV({
+		window_extra.setPositionV(window_options.getPosition());
+		/*window_extra.setPositionV({
 			.x = page_options_offset.x,
 			.y = page_options_offset.y
-		});
+		});*/
 		window_extra.hide();
 		
 		// relative to the music folder inside data folder
@@ -468,11 +473,6 @@ fn GUIWindow* mainMenuCreate(int screenWidth, int screenHeight)
 		window_extra.sound_world = desk_main.sound_world;
 		//HMSpeaker{HMMusic}* music = main_menu_sound_world.getMusicEmitter(main_menu_music_id)!!;
 		//if(music) music.audio.setVolume(1.0f);
-		
-		Vec2f default_button_size = { 0.10f*screenWidth, 0.05f*screenHeight };
-		float button_width, button_height;
-		button_width  = default_button_size.x;
-		button_height = default_button_size.y;
 		
 	// region widgets
 
@@ -502,11 +502,11 @@ fn GUIWindow* mainMenuCreate(int screenWidth, int screenHeight)
 		RLFont* title_font = pGameContext.font_trojan_pro;
 		GUIWidgetLabel* title_label = mem::new(GUIWidgetLabel);
 		gui::init_label(title_label, TITLE, title_font, TITLE_FONT_SIZE, rl::GRAY, desk_main);
-		Vec2f title_offset = misc::VEC_RIGHT * screen_top_center.x;
+		title_label.setAlign(TextAlign.LEFT);
+		Vec2f title_offset = screen_top_center; //misc::VEC_RIGHT * screen_top_center.x;
 		title_offset -= {title_label.text_len / 2.0f, 0.0f};
 		title_offset += misc::VEC_DOWN * (0.10f * screenHeight);
 		title_label.setPositionV(title_offset);
-		title_label.setAlign(TextAlign.LEFT);
 		//*************
 		// SUBTITLE
 		//*************
@@ -515,15 +515,20 @@ fn GUIWindow* mainMenuCreate(int screenWidth, int screenHeight)
 		RLFont* subtitle_font = pGameContext.font_lucida;
 		GUIWidgetLabel* subtitle_label = mem::new(GUIWidgetLabel);
 		gui::init_label(subtitle_label, SUBTITLE, subtitle_font, SUBTITLE_FONT_SIZE, rl::RAYWHITE, desk_main);
-		Vec2f subtitle_offset = misc::VEC_RIGHT * screen_top_center.x;
-		subtitle_offset -= {subtitle_label.text_len / 2.0f, 0.0f};
-		subtitle_offset += misc::VEC_DOWN * (0.145f * screenHeight);
-		subtitle_label.setPositionV(subtitle_offset);
 		subtitle_label.setAlign(TextAlign.LEFT);
+		Vec2f subtitle_offset = title_label.getAnchor(GUIAnchorID.BOTTOM_CENTER); //misc::VEC_RIGHT * screen_top_center.x;
+		subtitle_offset -= {subtitle_label.text_len / 2.0f, 0.0f};
+		subtitle_offset += misc::VEC_DOWN * (0.05f * title_label.getSize().y);
+		subtitle_label.setPositionV(subtitle_offset);
 		// end_region LABELS
 		
 		// region BUTTONS
-		Vec2f offset          = SCREEN_TOP_CORNER;
+		Vec2f default_button_size = { 0.10f*desk_w, 0.05f*desk_h };
+		float button_width, button_height;
+		button_width  = default_button_size.x;
+		button_height = default_button_size.y;
+
+		Vec2f offset = subtitle_label.getAnchor(GUIAnchorID.BOTTOM_CENTER); //SCREEN_TOP_CORNER;
 		
 		MenuButtonDef btn_def;
 		btn_def.size          = default_button_size;
@@ -542,9 +547,9 @@ fn GUIWindow* mainMenuCreate(int screenWidth, int screenHeight)
 		btn_def.cbs[CallBack.RELEASE]      = &button_onRelease;
 		btn_def.cbs[CallBack.CREATE]       = &button_onLoad;
 		
-		offset += misc::VEC_RIGHT * screen_half_width;
+		//offset += misc::VEC_RIGHT * screen_half_width;
 		offset -= {button_width / 2.0f, 0.0f};
-		offset += misc::VEC_DOWN * (screenHeight / button_height) * 10;
+		offset += misc::VEC_DOWN * button_height; //(screenHeight / button_height) * 10;
 		String btn_string = lang::dict.getString(0);
 		btn_def.pos = offset;
 		create_text_button(desk_main, btn_string/*"START"*/, &btn_def);
@@ -646,7 +651,7 @@ fn void button_onLoad(any widget)
 <*
     @param [&in] widget : "the widget we are dealing with"
 *>
-fn void button_onOver(any widget/*GUIWidget* widget*/) 
+fn void button_onOver(any widget) 
 {
 	if(rl::isMouseButtonDown(RLMouseButton.LEFT))
 	{
@@ -660,14 +665,14 @@ fn void button_onOver(any widget/*GUIWidget* widget*/)
         case GUIWidgetLabel:
         {
             GUIWidget* self = (GUIWidget*)widget.ptr;
-            if(self.active_visible_infocus() && self.isHot())
+            if(self.active_visible_infocus_isMouseOver())
             {
             	self.setColor(GUIActionColor.OVER);
             }
         }
         default:
         {
-            unreachable("widget type not handled in button_onOver: %s", widget.type);
+            log::error(FILE, "widget type: '%s' not handled in button_onOver.", widget.type);
         }
     }
 }
@@ -676,7 +681,7 @@ fn void button_onOver(any widget/*GUIWidget* widget*/)
 <*
     @param [&in] widget : "the widget we are dealing with"
 *>
-fn void button_onStopOver(/*GUIWidget* widget*/ any widget) 
+fn void button_onStopOver(any widget) 
 {
 
     switch (widget.type)
@@ -694,7 +699,7 @@ fn void button_onStopOver(/*GUIWidget* widget*/ any widget)
         }
         default:
         {
-            unreachable("widget type not handled in button_onOver: %s", widget.type);
+            log::error(FILE, "widget type: '%s' not handled in button_onStopOver.", widget.type);
         }
     }
 }
@@ -703,19 +708,21 @@ fn void button_onStopOver(/*GUIWidget* widget*/ any widget)
 <*
     @param [&in] widget : "the widget we are dealing with"
 *>
-fn void button_onRelease(/*GUIWidget* widget*/ any widget) 
+fn void button_onRelease(any widget) 
 {
     if(widget.type == GUIWidgetButton)
 	{
         GUIWidgetButton* self = (GUIWidgetButton*)widget.ptr;
-        if (self.active_visible_infocus() && self.isHot())
+        if (self.active_visible_infocus_isMouseOver())
 		{
             self.color = self.original_color;
             self.pressed = false;
             self.press_count = 0;
         }
         return;
-    } else {
+    }
+	else
+	{
         unreachable("widget type %s is not a button!", widget.type);
     }
     /*GUIWidgetButton* self = (GUIWidgetButton*)widget;
@@ -754,7 +761,9 @@ fn void button_onPress(any widget)
 		self.setColor(GUIActionColor.GRABED);
         self.press_count++;
         return;
-    } else {
+    }
+	else
+	{
         unreachable("widget type %s is not a button!", widget.type);
     }
     /*GUIWidgetButton* self = (GUIWidgetButton*)widget;
@@ -791,16 +800,18 @@ fn void button_onSinglePress(any widget)
         }
         self.setColor(GUIActionColor.MDOWN);
         //return;
-    } else {
+    }
+	else
+	{
         unreachable("widget %s is not a valid button!", ((GUIWidget*)widget.ptr).name);
     }
 }
 
-// while the button is kept pressed
 <*
+	while the button is kept pressed
     @param [&in] widget : "the widget we are dealing with"
 *>
-fn void start_button_onPress(/*GUIWidget* widget*/ any widget) 
+fn void start_button_onPress(any widget) 
 {
     button_onPress(widget);
 }
@@ -881,7 +892,8 @@ fn void back_button_options_onPress(any widget)
 {
     button_onPress(widget);
     GUIWindow* active_menu = getActiveMenu();
-	if(active_menu) {
+	if(active_menu)
+	{
         GUIWindow* next_menu;
 		switch(active_menu.getName())
 		{
@@ -891,20 +903,25 @@ fn void back_button_options_onPress(any widget)
 				next_menu = gui::gpWindowManager.get("MainMenu");
 			default: unreachable();
 		}
+
         if(next_menu != null)
         {
             stop(active_menu); // clear the current menu
             start(next_menu); // set the next menu
         }
     }
-    /*if(active_menu && active_menu.previous != null) {
+
+    /*
+	if(active_menu && active_menu.previous != null)
+	{
         GUIWindow* next_menu = active_menu.previous;
         if(next_menu != null)
         {
             stop(active_menu); // clear the current menu
             start(next_menu); // set the next menu
         }
-    }*/
+    }
+	*/
 }
 
 <*

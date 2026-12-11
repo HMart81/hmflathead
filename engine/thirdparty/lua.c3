@@ -27,7 +27,7 @@
 *********************************************************************************************************************************************/
 
 // LUA implementation file
-module thirdparty::scripting::lua @feat(LUA_ENABLE) @export;
+module thirdparty::scripting::lua @feat(_SCRIPTSYS_LUA) @export;
 
 
 // lua embedding tutorials:
