@@ -4,10 +4,24 @@
     "x86cpu": "native",
     // Set max type of vector use: "none", "mmx", "sse", "avx", "avx512", "native".
     "x86vec": "native",
-    "sources": ["./engine/**", "./game/**"],
+    "sources": [
+        "./engine/**", 
+        "./engine/containers/**", 
+        "./engine/sys/**", 
+        "./engine/sys/framework/**", 
+        "./engine/thirdparty/**", 
+        "./engine/tools/**", 
+        "./engine/xml/**", 
+        "./game/**"
+    ],
     "output": "../build",
     // Features enabled for all targets.
-    "features": [ "", ""],
+    "features": [ 
+        "_GUI_MICROUI", 
+        "_BACKEND_RAYLIB",
+        "_TSODING_SHLEX",
+        "_VIDEO_PLAYBACK"
+    ],
     "targets": {
         "debug": {
             "type": "executable",
@@ -15,7 +29,7 @@
             "safe": true,
             "single-module": true,
             // Enable sanitizer: none, address, memory, thread.
-            "sanitize": "memory",
+            "sanitize": "memory"
         },
         "release": {
             "type": "executable",
@@ -23,7 +37,7 @@
             "safe": false,
             "single-module": true,
             // Strip unused code and globals from the output.
-            "strip-unused": true,
-        },
+            "strip-unused": true
+        }
     }
 }

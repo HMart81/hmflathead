@@ -550,9 +550,9 @@ fn GUIWindow* mainMenuCreate(int screenWidth, int screenHeight)
 		//offset += misc::VEC_RIGHT * screen_half_width;
 		offset -= {button_width / 2.0f, 0.0f};
 		offset += misc::VEC_DOWN * button_height; //(screenHeight / button_height) * 10;
-		String btn_string = lang::dict.getString(0);
 		btn_def.pos = offset;
-		create_text_button(desk_main, btn_string/*"START"*/, &btn_def);
+		String btn_string = lang::dict.getString(0, "START");
+		create_text_button(desk_main, btn_string, &btn_def);
 
 		//************
 		// QUIT
@@ -562,9 +562,9 @@ fn GUIWindow* mainMenuCreate(int screenWidth, int screenHeight)
 		
 		offset += misc::VEC_DOWN * button_height;
 		offset.y += 0.5f * button_height;
-		btn_string = lang::dict.getString(1);
 		btn_def.pos = offset;
-		create_text_button(desk_main, btn_string/*"QUIT"*/, &btn_def);
+		btn_string = lang::dict.getString(1, "QUIT");
+		create_text_button(desk_main, btn_string, &btn_def);
 		
 		//************
 		// OPTIONS
@@ -574,9 +574,9 @@ fn GUIWindow* mainMenuCreate(int screenWidth, int screenHeight)
 		
 		offset += misc::VEC_DOWN * button_height;
 		offset.y += 0.5f * button_height;
-		btn_string = lang::dict.getString(3);
 		btn_def.pos = offset;
-		create_text_button(desk_main, btn_string/*"OPTIONS"*/, &btn_def);
+		btn_string = lang::dict.getString(3, "OPTIONS");
+		create_text_button(desk_main, btn_string, &btn_def);
 		// end_region BUTTONS
 
 		// region widgets options
@@ -589,11 +589,11 @@ fn GUIWindow* mainMenuCreate(int screenWidth, int screenHeight)
 		//GUIWidgetCheckBox* checkbox1 = window_options.create_menu_checkbox("Checkbox 1", &btn_def);
 		GUIWidgetCheckBox* checkbox1 = mem::new(GUIWidgetCheckBox);
 		init_checkbox(checkbox1, "checkbox1", "no Sound", &btn_def, window_options);
-		offset = window_options.getPosition();
+		checkbox1.setSize(20, 20);
+		offset = window_options.getAnchor(GUIAnchorID.TOP_LEFT);
 		offset += misc::VEC_RIGHT * (window_options.getSize().x / 2);
 		offset += misc::VEC_DOWN * (0.20f * window_options.getSize().y);
 		checkbox1.setPositionV(offset);
-		checkbox1.setSize(20, 20);
 		//************
 		// GO TO MAIN MENU
 		//************

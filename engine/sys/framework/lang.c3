@@ -75,7 +75,7 @@ LANGData dict @public; // Saves all the games languages data
 
 
 
-fn String LANGData.getString(&self, int id) 
+fn String LANGData.getString(&self, int id, String _default = "<failed>") 
 {
     foreach(lang : self.languages) 
     {
@@ -87,7 +87,7 @@ fn String LANGData.getString(&self, int id)
         }
     }
 
-    return "<failed>";
+    return _default;
 }
 
 fn void LANGData.destroy(&self)

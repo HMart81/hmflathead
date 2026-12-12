@@ -1038,17 +1038,19 @@ fn void GUIWidget.draw(&self) @dynamic
         case KIND_CHECKBOX:
             // draw the checkbox
             GUIWidgetCheckBox* this = (GUIWidgetCheckBox*)self;
-            center = this.getPosition(); //+ misc::VEC_LEFT * (this.getWidth() / 2.0f);
-            //center += misc::VEC_DOWN * (this.getHeight() / 2.0f);
-            int w, h;
+            center = this.getPosition();
+            int x, y, w, h;
+			x = (int)center.x;
+			y = (int)center.y;
             w = (int)this.rect.w;
             h = (int)this.rect.h;
-            r2d::drawRectangle((int)center.x, (int)center.y, w, h, this.color);
+            r2d::drawRectangle(x, y, w, h, this.color);
 
             // draw the label
             if(this.label.len > 0)
             {
-                Vec2f label_pos = center + misc::VEC_RIGHT * 25.0f;
+				int label_len = rl::measureText(this.label.zstr_tcopy(), game::MEDIUM_FONT_SIZE);
+                Vec2f label_pos = center + 10 + misc::VEC_RIGHT * w;
                 rl::drawText(this.label.zstr_tcopy(), (int)label_pos.x, (int)label_pos.y, 16, rl::BLACK);
             }
             
