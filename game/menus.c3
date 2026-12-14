@@ -295,7 +295,7 @@ struct MenuButtonDef
     @param [&in] bdef : "button cbs definition struct pointer"
     @ensure return != null : "pointer to the created button"
 *>
-fn GUIWidgetButton* create_text_button(GUIWindow* uiwin, String text, MenuButtonDef* bdef) 
+fn GUIWidgetButton* make_labeled_button(GUIWindow* uiwin, String text, MenuButtonDef* bdef) @MyInline 
 {
     GUIWidgetButton* button = gui::createButton();
     defer {
@@ -313,12 +313,16 @@ fn GUIWidgetButton* create_text_button(GUIWindow* uiwin, String text, MenuButton
 
 	GUIWidgetLabel* label = create_label(text, bdef.label_color, uiwin);
     // set the label properties
-    label.setPositionV(bdef.pos);
-    Vec2f label_offset  = {
+    //label.setPositionV(bdef.pos);
+    Vec2f label_offset = button.getAnchor(GUIAnchorID.CENTER);
+    label_offset += misc::VEC_UP * label.height * 0.5f;
+    label_offset += misc::VEC_LEFT * label.textlen() * 0.5f;
+    label.setPositionV(label_offset);
+    /*Vec2f label_offset  = {
         .x = 0.5f * button_width - (float)label.textlen() / 2,
         .y = 0.5f * button_height - ((button_height / 2) * 0.5f)
     };
-    label.addToPositionV(label_offset);
+    label.addToPositionV(label_offset);*/
     label.bindTo(button);
 
     // button interaction callbacks
@@ -552,7 +556,7 @@ fn GUIWindow* mainMenuCreate(int screenWidth, int screenHeight)
 		offset += misc::VEC_DOWN * button_height; //(screenHeight / button_height) * 10;
 		btn_def.pos = offset;
 		String btn_string = lang::dict.getString(0, "START");
-		create_text_button(desk_main, btn_string, &btn_def);
+		make_labeled_button(desk_main, btn_string, &btn_def);
 
 		//************
 		// QUIT
@@ -564,7 +568,7 @@ fn GUIWindow* mainMenuCreate(int screenWidth, int screenHeight)
 		offset.y += 0.5f * button_height;
 		btn_def.pos = offset;
 		btn_string = lang::dict.getString(1, "QUIT");
-		create_text_button(desk_main, btn_string, &btn_def);
+		make_labeled_button(desk_main, btn_string, &btn_def);
 		
 		//************
 		// OPTIONS
@@ -576,7 +580,7 @@ fn GUIWindow* mainMenuCreate(int screenWidth, int screenHeight)
 		offset.y += 0.5f * button_height;
 		btn_def.pos = offset;
 		btn_string = lang::dict.getString(3, "OPTIONS");
-		create_text_button(desk_main, btn_string, &btn_def);
+		make_labeled_button(desk_main, btn_string, &btn_def);
 		// end_region BUTTONS
 
 		// region widgets options
@@ -606,7 +610,7 @@ fn GUIWindow* mainMenuCreate(int screenWidth, int screenHeight)
 		offset.y -= button_height + (0.5f * button_height);
 		btn_def.pos = offset;
 		btn_string = lang::dict.getString(4);
-		create_text_button(window_options, btn_string/*"BACK"*/, &btn_def);
+		make_labeled_button(window_options, btn_string/*"BACK"*/, &btn_def);
 	// end_region widgets
     
     //return desk_main;

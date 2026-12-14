@@ -100,72 +100,90 @@ constdef GUIAnchorID : inline int
 }
 const ANCHOR_COUNT = GUIAnchorID::values.len;
 
-alias AnchorList = List{GuiAnchor};
 alias AnchorArray = GuiAnchor[ANCHOR_COUNT];
 
 <*
 	init anchor points
-	@param rect : "the rect to tell the anchors spreed distance"
-	@require rect != rl::EMPTY_RECT
+	@param [&inout] r : "the type to init the anchors for"
 *>
-fn AnchorArray initAnchors(RLRectangle rect)
+fn void initAnchors(Type1* r) <Type1> @MyInline
 {
-    // init the anchors to attach stuff in guis
-	Vec2f origin = rect.pos;
-	AnchorArray anchors;
-	anchors[GUIAnchorID.TOP_LEFT]      = (GuiAnchor)origin;
-    anchors[GUIAnchorID.TOP_CENTER]    = (GuiAnchor)origin + {rect.w / 2, 0};
-    anchors[GUIAnchorID.TOP_RIGHT]     = (GuiAnchor)origin + {rect.w, 0};
-    anchors[GUIAnchorID.CENTER_LEFT]   = (GuiAnchor)origin + {0, rect.h / 2};
-    anchors[GUIAnchorID.CENTER]        = (GuiAnchor)origin + {rect.w / 2, rect.h / 2};
-    anchors[GUIAnchorID.CENTER_RIGHT]  = (GuiAnchor)origin + {rect.w, rect.h / 2};
-    anchors[GUIAnchorID.BOTTOM_LEFT]   = (GuiAnchor)origin + {0, rect.h};
-    anchors[GUIAnchorID.BOTTOM_CENTER] = (GuiAnchor)origin + {rect.w / 2, rect.h};
-    anchors[GUIAnchorID.BOTTOM_RIGHT]  = (GuiAnchor)origin + {rect.w, rect.h};
-	return anchors;
+    assert(r.rect != rl::EMPTY_RECT);
+	Vec2f origin;
+    float w, h;
+    origin = r.rect.pos;
+    w = r.rect.w;
+    h = r.rect.h;
+    switch
+    {
+        case Type1 == GUIRect: break;
+        case Type1 == GUIWindow: break;
+        default: unreachable("unsupported Type to init anchors for");
+    }
+	r.anchors[GUIAnchorID.TOP_LEFT]      = (GuiAnchor)origin;
+    r.anchors[GUIAnchorID.TOP_CENTER]    = (GuiAnchor)origin + {w / 2, 0};
+    r.anchors[GUIAnchorID.TOP_RIGHT]     = (GuiAnchor)origin + {w, 0};
+    r.anchors[GUIAnchorID.CENTER_LEFT]   = (GuiAnchor)origin + {0, h / 2};
+    r.anchors[GUIAnchorID.CENTER]        = (GuiAnchor)origin + {w / 2, h / 2};
+    r.anchors[GUIAnchorID.CENTER_RIGHT]  = (GuiAnchor)origin + {w, h / 2};
+    r.anchors[GUIAnchorID.BOTTOM_LEFT]   = (GuiAnchor)origin + {0, h};
+    r.anchors[GUIAnchorID.BOTTOM_CENTER] = (GuiAnchor)origin + {w / 2, h};
+    r.anchors[GUIAnchorID.BOTTOM_RIGHT]  = (GuiAnchor)origin + {w, h};
 }
 
 <*
 	update anchor points when a widget object is resized or moved
-	@param [&inout] anchors : "list of anchors to update the position for"
-	@param pos : "a vec2 with origin position value"
-	@param size : "a vec2 with new width and height values"
-	@require anchors != null && anchors.len() > 0
+	@param [&inout] r : "the type to update the anchors for"
 *>
-fn void updateAnchors(AnchorList* anchors, Vec2f pos, Vec2f size)
+fn void updateAnchors(Type1* r) <Type1>
 {
-	(*anchors)[GUIAnchorID.TOP_LEFT]      = (GuiAnchor)pos;
-    (*anchors)[GUIAnchorID.TOP_CENTER]    = (GuiAnchor)pos + {size.x / 2, 0};
-    (*anchors)[GUIAnchorID.TOP_RIGHT]     = (GuiAnchor)pos + {size.x, 0};
-    (*anchors)[GUIAnchorID.CENTER_LEFT]   = (GuiAnchor)pos + {0, size.y / 2};
-    (*anchors)[GUIAnchorID.CENTER]        = (GuiAnchor)pos + {size.x / 2,size.y / 2};
-    (*anchors)[GUIAnchorID.CENTER_RIGHT]  = (GuiAnchor)pos + {size.x, size.y / 2};
-    (*anchors)[GUIAnchorID.BOTTOM_LEFT]   = (GuiAnchor)pos + {0, size.y};
-    (*anchors)[GUIAnchorID.BOTTOM_CENTER] = (GuiAnchor)pos + {size.x / 2, size.y};
-    (*anchors)[GUIAnchorID.BOTTOM_RIGHT]  = (GuiAnchor)pos + {size.x, size.y};
+    Vec2f pos, size;
+    switch
+    {
+        case Type1 == GUIRect: break;
+        case Type1 == GUIWindow: break;
+        default: unreachable("unsupported Type to update anchors for");
+    }
+    pos = r.rect.pos;
+    size = r.rect.size;
+	r.anchors[GUIAnchorID.TOP_LEFT]      = (GuiAnchor)pos;
+    r.anchors[GUIAnchorID.TOP_CENTER]    = (GuiAnchor)pos + {size.x / 2, 0};
+    r.anchors[GUIAnchorID.TOP_RIGHT]     = (GuiAnchor)pos + {size.x, 0};
+    r.anchors[GUIAnchorID.CENTER_LEFT]   = (GuiAnchor)pos + {0, size.y / 2};
+    r.anchors[GUIAnchorID.CENTER]        = (GuiAnchor)pos + {size.x / 2,size.y / 2};
+    r.anchors[GUIAnchorID.CENTER_RIGHT]  = (GuiAnchor)pos + {size.x, size.y / 2};
+    r.anchors[GUIAnchorID.BOTTOM_LEFT]   = (GuiAnchor)pos + {0, size.y};
+    r.anchors[GUIAnchorID.BOTTOM_CENTER] = (GuiAnchor)pos + {size.x / 2, size.y};
+    r.anchors[GUIAnchorID.BOTTOM_RIGHT]  = (GuiAnchor)pos + {size.x, size.y};
 }
 
 <*
 	Display anchor points, mostly for debug purposes
-	@param [&in] anchors : "list of anchors to draw"
-	@require anchors != null && anchors.len() > 0
+	@param [&in] r : "the type to draw the anchors for"
 *>
-fn void drawAnchors(AnchorList* anchors)
+fn void drawAnchors(Type1* r) <Type1>
 {
     if(!ui_showAnchors.getBool()) return;
+
+    switch
+    {
+        case Type1 == GUIRect: break;
+        case Type1 == GUIWindow: break;
+        default: unreachable("unsupported Type to draw anchors for");
+    }
 
 	//r2d::drawSquare(origin ,8, rl::BLACK);
 	RLColor color = rl::BLUE;
 	int anchors_size = 5;
-	r2d::drawSquare((*anchors)[GUIAnchorID.TOP_LEFT],     anchors_size, color);
-    r2d::drawSquare((*anchors)[GUIAnchorID.TOP_CENTER],   anchors_size, color);
-    r2d::drawSquare((*anchors)[GUIAnchorID.TOP_RIGHT],    anchors_size, color);
-    r2d::drawSquare((*anchors)[GUIAnchorID.CENTER_LEFT],  anchors_size, color);
-    r2d::drawSquare((*anchors)[GUIAnchorID.CENTER],       anchors_size, color); 
-    r2d::drawSquare((*anchors)[GUIAnchorID.CENTER_RIGHT], anchors_size, color);
-    r2d::drawSquare((*anchors)[GUIAnchorID.BOTTOM_LEFT],  anchors_size, color); 
-    r2d::drawSquare((*anchors)[GUIAnchorID.BOTTOM_CENTER],anchors_size, color);
-    r2d::drawSquare((*anchors)[GUIAnchorID.BOTTOM_RIGHT], anchors_size, color);
+	r2d::drawSquare(r.anchors[GUIAnchorID.TOP_LEFT],     anchors_size, color);
+    r2d::drawSquare(r.anchors[GUIAnchorID.TOP_CENTER],   anchors_size, color);
+    r2d::drawSquare(r.anchors[GUIAnchorID.TOP_RIGHT],    anchors_size, color);
+    r2d::drawSquare(r.anchors[GUIAnchorID.CENTER_LEFT],  anchors_size, color);
+    r2d::drawSquare(r.anchors[GUIAnchorID.CENTER],       anchors_size, color); 
+    r2d::drawSquare(r.anchors[GUIAnchorID.CENTER_RIGHT], anchors_size, color);
+    r2d::drawSquare(r.anchors[GUIAnchorID.BOTTOM_LEFT],  anchors_size, color); 
+    r2d::drawSquare(r.anchors[GUIAnchorID.BOTTOM_CENTER],anchors_size, color);
+    r2d::drawSquare(r.anchors[GUIAnchorID.BOTTOM_RIGHT], anchors_size, color);
 }
 
 /* #endregion Anchors */
@@ -225,7 +243,7 @@ struct GUIRect (SaveSystemInterface)
     GUIRectFlags flags;
 	// TODO(HM) use this bounds?
     //HMBounds bounds;
-	AnchorList anchor;
+	AnchorArray anchors;
 	RLColor original_color; // to return to in case the bellow one is changed
     RLColor    color; // used if a simple colored rect
     HMaterial* mat;   // also encodes a color within it
@@ -268,8 +286,7 @@ fn void GUIRect.initRec(&self, RLRectangle rect, RLColor color)
     self.size  = rect.size;
     self.color = color;
 	self.original_color = color;
-	self.anchor.reserve(ANCHOR_COUNT);
-	self.anchor.init_with_array(mem, initAnchors(self.rect)[..]);
+	initAnchors{GUIRect}(self);
 }
 
 fn void GUIRect.initV(&self, Vec2f pos, Vec2f size, RLColor color) @inline
@@ -285,7 +302,6 @@ fn void GUIRect.init(&self) @inline
 fn void GUIRect.deinit(&self) @inline 
 { 
     if(self.mat) self.mat = null;
-    self.anchor.clear();
 }
 
 <*
@@ -295,7 +311,7 @@ fn void GUIRect.deinit(&self) @inline
 *>
 fn Vec2f GUIRect.getAnchor(&self, int idx)
 {
-	return self.anchor[idx];
+	return self.anchors[idx];
 }
 
 <*
@@ -315,7 +331,7 @@ fn void GUIRect.scale(&self, float w_scaler, float h_scaler) @inline
 
     self.width  *= w_scaler;
     self.height *= h_scaler;
-	updateAnchors(&self.anchor, self.pos, self.size);
+	updateAnchors{GUIRect}(self);
 }
 
 <*
@@ -351,7 +367,7 @@ fn void GUIRect.scaleNormalized(&self, float w_scaler, float h_scaler) @inline
 
     self.width  *= x;
     self.height *= y;
-	updateAnchors(&self.anchor, self.pos, self.size);
+	updateAnchors{GUIRect}(self);
 }
 
 <*
@@ -365,7 +381,7 @@ fn void GUIRect.setSize(&self, float w, float h) @inline
 {
     self.width  = w;
     self.height = h;
-	updateAnchors(&self.anchor, self.pos, {w, h});
+	updateAnchors{GUIRect}(self);
 }
 
 <*
@@ -394,7 +410,7 @@ fn float GUIRect.getHeight(&self) @inline => self.height;
 fn void GUIRect.setPosition(&self, float x, float y) @inline {
     self.x = x;
     self.y = y;
-	updateAnchors(&self.anchor, self.pos, self.size);
+	updateAnchors{GUIRect}(self);
 }
 
 <*
@@ -408,7 +424,7 @@ fn void GUIRect.setPositionV(&self, Vec2f pos) @inline => self.setPosition(pos.x
 fn void GUIRect.addToPosition(&self, float x, float y) @inline {
     self.x += x;
     self.y += y;
-	updateAnchors(&self.anchor, self.pos, self.size);
+	updateAnchors{GUIRect}(self);
 }
 
 <*
@@ -1049,9 +1065,12 @@ fn void GUIWidget.draw(&self) @dynamic
             // draw the label
             if(this.label.len > 0)
             {
-				int label_len = rl::measureText(this.label.zstr_tcopy(), game::MEDIUM_FONT_SIZE);
-                Vec2f label_pos = center + 10 + misc::VEC_RIGHT * w;
-                rl::drawText(this.label.zstr_tcopy(), (int)label_pos.x, (int)label_pos.y, 16, rl::BLACK);
+                int font_size = game::MEDIUM_FONT_SIZE;
+				int label_len = rl::measureText(this.label.zstr_tcopy(), font_size);
+                Vec2f label_pos = center + misc::VEC_RIGHT * w;
+                //rl::drawText(this.label.zstr_tcopy(), (int)label_pos.x, (int)label_pos.y, font_size, rl::BLACK);
+                //rl::drawTextEx(*game::pContext.font_candara, this.label.zstr_tcopy(), label_pos, (float)font_size, 1.0f, rl::BLACK);
+                r2d::drawRectangle((int)label_pos.x, (int)label_pos.y, 100, 15, rl::RED);
             }
             
             if(this.isChecked())
@@ -1562,7 +1581,7 @@ struct GUIWidgetCheckBox
     CheckBoxListenerCallback onCheckBoxClicked;
 }
 
-fn void GUIWidgetCheckBox.init(&self) @inline 
+fn void GUIWidgetCheckBox.init(&self) @MyInline 
 {
     self.super.init();
 	self.kind = KIND_CHECKBOX;
@@ -1681,7 +1700,7 @@ struct GUIWindow (SaveSystemInterface)
 
     // mouse position relative to the window
     Vec2f mouse_pos;
-	List{GuiAnchor} anchor;
+	AnchorArray anchors;
 
 	HMSoundWorld* sound_world;
     
@@ -1740,8 +1759,7 @@ bool shouldRegister = true
 
     self.rect.w = w;
     self.rect.h = h;
-	self.anchor.reserve(gui::ANCHOR_COUNT);
-	self.anchor.init_with_array(mem, initAnchors(self.rect)[..]);
+	initAnchors{GUIWindow}(self);
     
     //
 	//NOTE(HM) by default the window is not active when created so set it as active.
@@ -1773,8 +1791,6 @@ fn void GUIWindow.clear(&self) @inline
             }
         }
     }
-
-	self.anchor.clear();
 
 	if(self.sound_world) self.sound_world.shutdown();
 
@@ -1868,7 +1884,7 @@ fn void GUIWindow.stateChanged(&self, int _time, bool redraw )
 	if (redraw) {
 		self.redraw(_time);
 	}
-	gui::updateAnchors(&self.anchor, self.rect.pos, self.rect.size);
+	gui::updateAnchors{GUIWindow}(self);
 	/*if ( state.GetBool( "noninteractive" ) ) {
 		interactive = false;
 	}
@@ -2081,29 +2097,13 @@ fn void GUIWindow.redraw(&self, int _time)
 		// first draw the buttons
 		foreach(child: self.childWidgets) 
         {
-           if (child.kind == gui::KIND_BUTTON) ((GUIWidgetButton*)child).draw();
+           if (child.kind == gui::KIND_BUTTON || child.kind == gui::KIND_CHECKBOX) ((GUIWidgetButton*)child).draw();
         }
 		// now draw the labels
 		foreach(child: self.childWidgets) 
         {
            if (child.kind == gui::KIND_TEXT) ((GUIWidgetLabel*)child).draw();
         }
-		/*
-        foreach(child: self.childWidgets) 
-        {
-           switch (child.kind) 
-           {
-                case gui::KIND_CONTAINER:
-                    ((WidgetContainer*)child).draw();
-                case gui::KIND_BUTTON:
-                    ((GUIWidgetButton*)child).draw();
-                case gui::KIND_TEXT:
-                    ((GUIWidgetLabel*)child).draw();
-                default:
-                   child.draw();
-            }
-        }
-		*/
     }
 
 	// TODO(HM) drawing of child windows if they exist
@@ -2234,7 +2234,7 @@ fn GUIWindow* GUIWindow.getChildWindow(&self, int idx) @nodiscard
 *>
 fn Vec2f GUIWindow.getAnchor(&self, int idx)
 {
-	return self.anchor[idx];
+	return self.anchors[idx];
 }
 
 /////////////////////////////////////// DEBUG STUFF ///////////////////////
@@ -2368,7 +2368,7 @@ fn void GUIWindow.debug(&self, bool showHidden = true)
 			{
 				r2d::drawRectangleLinesEx(child.rect, 1.5f, rl::RED);
 			}
-			gui::drawAnchors(&child.anchor);
+			gui::drawAnchors{GUIRect}(&child.super);
 		}
 	}
 
